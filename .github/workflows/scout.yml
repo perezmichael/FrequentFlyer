@@ -21,7 +21,12 @@ concurrency:
 
 jobs:
   scout:
-    runs-on: ubuntu-latest
+    # Pinned rather than ubuntu-latest: GitHub moved ubuntu-latest to 26.04
+    # before Playwright 1.58.0's --with-deps installer recognized that OS,
+    # which hard-failed every run from 2026-11-19 on at the Chromium install
+    # step. Bump this only once requirements.txt's playwright version lists
+    # the newer Ubuntu as supported.
+    runs-on: ubuntu-24.04
     # A full pass is ~38 venues of Playwright plus Gemini calls. The page-hash
     # check skips unchanged venues, so most days are far shorter than this.
     timeout-minutes: 45
