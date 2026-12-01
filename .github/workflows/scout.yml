@@ -21,7 +21,12 @@ concurrency:
 
 jobs:
   scout:
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest. GitHub moved ubuntu-latest to 26.04 on
+    # 2026-11-05, Playwright 1.58 can't install Chromium there, and every run
+    # from then until this pin failed at "Install Chromium" before scraping a
+    # single venue. Move this only together with a Playwright upgrade that
+    # lists the newer image as supported.
+    runs-on: ubuntu-24.04
     # A full pass is ~38 venues of Playwright plus Gemini calls. The page-hash
     # check skips unchanged venues, so most days are far shorter than this.
     timeout-minutes: 45

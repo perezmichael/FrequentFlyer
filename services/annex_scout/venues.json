@@ -285,5 +285,12 @@
     "neighborhood": "Fullerton",
     "lat": 33.87432,
     "lng": -117.88745
+  },
+  {
+    "name": "Catch One",
+    "url": "https://www.catch.one/events",
+    "neighborhood": "Arlington Heights",
+    "lat": 34.048,
+    "lng": -118.3239
   }
 ]
