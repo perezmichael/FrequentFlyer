@@ -207,6 +207,32 @@ guessed. Send addresses and they get geocoded and pinned.
 
 `~/ff-uat-2026-07-26.md`, written and never run. Report item numbers.
 
+### 12. Curated collections, built for Instagram *(idea, added 2026-12-02, not yet planned)*
+
+Named collections that each work as a recurring Instagram post or series, so
+there is a steady reason to post:
+
+| Collection | What it is |
+|---|---|
+| **FF Picks** | Our favorite events |
+| **Under the Radar** | Lesser-known events |
+| **Free Flyer** | Free things to do |
+| **After Dark** | Nightlife |
+| **This Weekend** | Weekly roundup |
+
+Starting points for planning:
+
+- **FF Picks** already exists: the `/admin` toggle and the front page's
+  `★ FF PICKS` filter (see item 7).
+- **Free Flyer** could likely be derived from the scraped `price` field.
+- **After Dark** could come from start time and category, once times are
+  reliable (item 1).
+- **Under the Radar** needs a definition: hand-tagged, or a signal such as
+  venue size or how few sources list the event.
+- **This Weekend** is a date window, and fits the existing carousel kit.
+- To decide: is each one a web page (`/picks`, `/free` and so on) that the
+  post links to, an export from the carousel kit, or both?
+
 ---
 
 ## P3 — Cleanup
