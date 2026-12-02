@@ -117,6 +117,8 @@ export async function getGuides() {
 import { supabase } from '@/lib/supabase';
 import { revalidatePath } from 'next/cache';
 import { createHash } from 'node:crypto';
+import { asMetadataObject } from '@/lib/metadata';
+import { isWithinEventHorizon, latestPlausibleEventDate } from '@/lib/eventDates';
 
 // Fields the admin UI is allowed to write. Anything outside this set is dropped.
 const ALLOWED_EVENT_UPDATE_FIELDS = new Set([
@@ -132,6 +134,17 @@ type AllowedEventField = typeof ALLOWED_EVENT_UPDATE_FIELDS extends Set<infer T>
 
 function isNonEmptyString(v: unknown): v is string {
     return typeof v === 'string' && v.trim().length > 0;
+}
+
+/**
+ * Reject a YYYY-MM-DD date that is malformed or more than 18 months out — a
+ * misread year, not a real listing. See @/lib/eventDates.
+ */
+function assertPlausibleEventDate(v: unknown): asserts v is string {
+    if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new Error('A valid date is required');
+    if (!isWithinEventHorizon(v)) {
+        throw new Error(`That date is too far out — events must be on or before ${latestPlausibleEventDate()}`);
+    }
 }
 
 const ALLOWED_EVENT_STATUSES = new Set(['pending', 'approved', 'rejected'] as const);
@@ -251,7 +264,7 @@ export async function setVenueVerified(id: string, verified: boolean) {
         .from('venues').select('metadata').eq('id', id).single();
     if (readErr || !existing) throw new Error('Venue not found');
 
-    const metadata = { ...(existing.metadata as Record<string, unknown> | null ?? {}), verified };
+    const metadata = { ...asMetadataObject(existing.metadata), verified };
     const { error } = await supabase.from('venues').update({ metadata }).eq('id', id);
     if (error) throw new Error('Could not update venue: ' + error.message);
 
@@ -309,7 +322,7 @@ export async function updateVenue(id: string, updates: Record<string, unknown>) 
 async function mergeEventMetadata(id: string, patch: Record<string, unknown>) {
     const { data } = await supabase
         .from('events').select('metadata').eq('id', id).maybeSingle();
-    return { ...((data?.metadata as object) || {}), ...patch };
+    return { ...asMetadataObject(data?.metadata), ...patch };
 }
 
 export async function setEventCuration(id: string, level: string, note?: string) {
@@ -470,6 +483,8 @@ export async function updateEvent(id: string, updates: Record<string, unknown>) 
 
     if (Object.keys(safeUpdates).length === 0) return;
 
+    if ('event_date' in safeUpdates) assertPlausibleEventDate(safeUpdates.event_date);
+
     // A pasted link to someone else's CDN becomes our own copy.
     if (typeof safeUpdates.flyer_url === 'string' && safeUpdates.flyer_url.trim()) {
         safeUpdates.flyer_url = await rehostFlyerUrl(id, safeUpdates.flyer_url.trim());
@@ -485,7 +500,7 @@ export async function updateEvent(id: string, updates: Record<string, unknown>) 
         .eq('id', id)
         .maybeSingle();
 
-    const metadata: Record<string, unknown> = { ...((current?.metadata as object) || {}) };
+    const metadata: Record<string, unknown> = asMetadataObject(current?.metadata);
     /**
      * The lock list is a column now. It used to live in this metadata blob,
      * which the scout and a dozen maintenance scripts rewrite — and any writer
@@ -573,7 +588,7 @@ export async function uploadEventFlyer(id: string, fileBase64: string) {
         .eq('id', id)
         .maybeSingle();
 
-    const metadata: Record<string, unknown> = { ...((current?.metadata as object) || {}) };
+    const metadata: Record<string, unknown> = asMetadataObject(current?.metadata);
     const locked = new Set<string>([
         ...(Array.isArray(current?.editor_locked) ? (current!.editor_locked as string[]) : []),
         ...(Array.isArray(metadata.editor_locked) ? (metadata.editor_locked as string[]) : []),
@@ -660,6 +675,8 @@ function validatePublishFormData(formData: unknown): asserts formData is Publish
     const f = formData as Record<string, unknown>;
     if (!isNonEmptyString(f.title)) throw new Error('title is required');
     if (!isNonEmptyString(f.date)) throw new Error('date is required');
+    // CreatorStudio sends a datetime-local value ("2026-12-05T20:00").
+    assertPlausibleEventDate(f.date.slice(0, 10));
     if (!isNonEmptyString(f.venue)) throw new Error('venue is required');
     if (!isNonEmptyString(f.vibe)) throw new Error('vibe is required');
 }
@@ -877,6 +894,7 @@ export async function submitEvent(input: unknown, flyerBase64?: string) {
 
     if (!isNonEmptyString(f.title)) throw new Error('Event name is required');
     if (!isNonEmptyString(f.date) || !DATE_RE.test(f.date)) throw new Error('A valid date is required');
+    assertPlausibleEventDate(f.date);
     if (!isNonEmptyString(f.vibe) || !VIBE_KEYS.includes(f.vibe)) throw new Error('A valid vibe is required');
     if (f.startTime != null && f.startTime !== '' && (!isNonEmptyString(f.startTime) || !TIME_RE.test(f.startTime))) {
         throw new Error('Invalid start time');
@@ -950,7 +968,7 @@ export async function submitEvent(input: unknown, flyerBase64?: string) {
             const { data: v } = await supabase
                 .from('venues').select('instagram_handle, metadata').eq('id', venueId).maybeSingle();
             if (v && !v.instagram_handle?.trim()) {
-                const meta = { ...((v.metadata as object) || {}), submitted_instagram: venueInstagram };
+                const meta = { ...asMetadataObject(v.metadata), submitted_instagram: venueInstagram };
                 await supabase.from('venues').update({ metadata: meta }).eq('id', venueId);
             }
         }

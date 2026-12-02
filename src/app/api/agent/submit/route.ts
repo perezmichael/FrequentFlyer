@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { VIBE_KEYS } from '@/features/frequent-flyer/data/vibes';
+import { isWithinEventHorizon, latestPlausibleEventDate, MAX_EVENT_HORIZON_MONTHS } from '@/lib/eventDates';
 
 /**
  * Agent ingestion endpoint — "bring your own scraper" for Frequent Flyer.
@@ -71,6 +72,9 @@ export async function POST(request: Request) {
         if (!DATE_RE.test(date)) { errors.push(`${label}: bad date (need YYYY-MM-DD)`); continue; }
         if (!sourceUrl) { errors.push(`${label}: missing source_url (the dedup key)`); continue; }
         if (date < today) { skipped.push(`${label}: in the past`); continue; }
+        // A date years out is a misread year, not a listing (a 2099 test submission
+        // got in this way). Same horizon the database enforces.
+        if (!isWithinEventHorizon(date)) { errors.push(`${label}: date more than ${MAX_EVENT_HORIZON_MONTHS} months out (latest ${latestPlausibleEventDate()})`); continue; }
 
         const startTime = TIME_RE.test(str(e.start_time)) ? str(e.start_time) : null;
         const endTime = TIME_RE.test(str(e.end_time)) ? str(e.end_time) : null;

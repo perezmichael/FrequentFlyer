@@ -553,6 +553,32 @@ def sniff_image_mime(data):
     return None
 
 
+# Same horizon as src/lib/eventDates.ts and the events_event_date_horizon
+# trigger (db/schema_metadata_object_and_date_horizon.sql).
+MAX_EVENT_HORIZON_MONTHS = 18
+
+
+def is_plausible_event_date(value, today=None):
+    """True for a YYYY-MM-DD date no more than 18 months from today (UTC)."""
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%d")
+    except ValueError:
+        return False
+    today = today or datetime.now(timezone.utc).date()
+    month = today.month - 1 + MAX_EVENT_HORIZON_MONTHS
+    year, month = today.year + month // 12, month % 12 + 1
+    # Clamp the day (Aug 31 + 18 months has no Feb 31).
+    for day in (today.day, 30, 29, 28):
+        try:
+            latest = today.replace(year=year, month=month, day=day)
+            break
+        except ValueError:
+            continue
+    return value <= latest.isoformat()
+
+
 def upload_flyer(image_url, event_id, referer=None):
     """
     Download an image URL and upload it to Supabase storage.
@@ -1401,6 +1427,15 @@ def run_master_scout():
                     # can rescue an event with no name, so drop it here.
                     if not (event.get('event_name') or '').strip():
                         print(f"   ⏭️  Skipping an event with no title at {v['name']}.")
+                        continue
+
+                    # Gemini is told the window but not held to it. A date
+                    # more than 18 months out is a misread year (2099-07-12
+                    # reached the table once), and the database now refuses
+                    # it, so drop it here with a readable line instead of a
+                    # DB ERROR.
+                    if not is_plausible_event_date(event.get('date')):
+                        print(f"   📅 Skipping implausible date {event.get('date')!r} at {v['name']}: {event['event_name']!r}")
                         continue
 
                     # "CLOSED TO THE PUBLIC" is a closure notice, not a night out.

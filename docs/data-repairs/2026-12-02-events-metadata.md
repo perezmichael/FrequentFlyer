@@ -1,0 +1,46 @@
+# events.metadata repair — 2026-12-02
+
+27 rows in `events` had `metadata` stored as a JSON string (a flyer URL) instead of an object.
+All were scout-created (`curation_level = scraped`, auto-published at insert) between 2026-08-24 and 2026-09-19, all had an empty `flyer_url`, and every URL is **another event's** scout upload at the same venue (`flyers/<that_event_id>.jpg`), already the `flyer_url` of 4–40 events there. Looking at the 12 distinct images, none is this event's own poster: the 9 "Music Performance" rows carry the literal **CLOSED** sign #42 describes; most others are dated posters for a different night ("Thursday August 20", "August 2nd", "New dates! August 25 + 28", "Mondays", "Every Tuesday") attached to September/October events on other days; 6 rows carry a different show's poster entirely, and one image is a black rectangle.
+
+## What was done
+
+- `metadata` set to `{"image_source": "shared_cleared", "image_hash": <sha256-16 of the image>}`, the marker `clear_shared_flyers.py` uses for the same situation.
+- `flyer_url` left empty, **not** filled from the string: per the venue_shared rule in `master_scout.py` (#42), another event's poster is worse than the typographic fallback. #42 names row `eb083f62` (Tiger La Flor showing the Vinyl Happy Hour promo) as an example.
+- Original fields (vibe_score, price, description, …) are not recoverable by re-scrape: every one of these events is past (2026-09-20 → 2026-10-11) and the scout only scrapes today + 30 days.
+
+## Rows
+
+| id | event_date | status | created | event | image is the flyer of | events sharing it | metadata string (was) |
+|---|---|---|---|---|---|---|---|
+| `8951fa7a-2df5-4f1e-9204-e57681de5bfc` | 2026-09-23 | approved | 2026-08-24 | Triptych: Reading Series by Shy Watson | Gonzo Neurotic with Jerry Stahl in c | 40 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/8e0ee990-ded2-48b2-adac-46b42ec3c315.jpg |
+| `eff568c8-a59f-456c-bb63-ce9df3a9de99` | 2026-09-20 | approved | 2026-08-24 | Live Music | Sludge Mother | 30 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/206aab42-91fa-4491-83ec-7e06dbd07a5f.jpg |
+| `9ef1730a-2ff7-4494-b205-b76785816a64` | 2026-09-20 | approved | 2026-08-25 | Wilson & Culhane & Michaelis | Wilson & Culhane & Michaelis | 1 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/6680fb18-4225-41cd-ac5b-98589b172e80.jpg |
+| `a646b379-2563-4a00-8118-d81b37784783` | 2026-09-23 | approved | 2026-08-25 | The Famous People Improv Show | The Famous People Improv Show | 18 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/b446126d-edfa-4700-bb7f-7c5b2c9fd915.jpg |
+| `936eeb8a-0529-435e-bb32-28eac10d4a01` | 2026-09-24 | approved | 2026-08-25 | Superbloom Comedy | Superbloom Comedy | 9 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/bc0d0ae5-70f7-4900-adee-f78582ea9572.jpg |
+| `eb083f62-18a5-4333-839c-990ab3c13e33` | 2026-09-27 | approved | 2026-08-28 | Tiger La Flor | Vinyl Happy Hour | 7 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/16649e4d-d6ae-4078-a793-844808af0483.jpg |
+| `787dd15e-6de7-4453-bb36-abb6b19c86bb` | 2026-09-25 | approved | 2026-08-29 | ROOMIES with Dylan Adler, Sam Morrison & Kylie V | ROOMIES with Dylan Adler, Sam Morris | 17 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/f5d4510d-5163-4016-b1c8-d15700b0d9e6.jpg |
+| `ba11289c-82e9-490e-85d1-3ccabfe65dad` | 2026-09-28 | approved | 2026-08-29 | Confession | CONFESSION | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/f25653f4-0863-4478-aa25-dc400690ddb4.jpg |
+| `dab1db86-befd-4e58-a43f-ce5449f019c0` | 2026-09-21 | approved | 2026-08-31 | WILSON & CULHANE & MICHAELIS | Wilson & Culhane & Michaelis | 1 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/6680fb18-4225-41cd-ac5b-98589b172e80.jpg |
+| `7acb1b4d-ebd4-42fa-9ff8-85d782015e81` | 2026-09-25 | approved | 2026-08-31 | SUPERBLOOM COMEDY (THE VAULT) | Superbloom Comedy | 9 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/bc0d0ae5-70f7-4900-adee-f78582ea9572.jpg |
+| `2c8b1273-078c-47f9-a630-6ceade31c97c` | 2026-09-29 | approved | 2026-08-31 | CONFESSION | CONFESSION | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/f25653f4-0863-4478-aa25-dc400690ddb4.jpg |
+| `cc1c5a3e-f61c-46c7-86af-1e72038856ca` | 2026-09-24 | rejected | 2026-09-05 | Gonzo Neurotic with Jerry Stahl in conversation  | Gonzo Neurotic with Jerry Stahl in c | 40 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/8e0ee990-ded2-48b2-adac-46b42ec3c315.jpg |
+| `cb9960fb-d988-459d-95f2-eff94e140106` | 2026-09-23 | approved | 2026-09-07 | Live Music | Live Music | 6 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/54a230dd-2230-4351-bde5-4b6fe666cb81.jpg |
+| `76d2d62c-adf2-4925-8a92-c840c8ab54aa` | 2026-09-24 | approved | 2026-09-07 | Live Music | Live Music | 6 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/54a230dd-2230-4351-bde5-4b6fe666cb81.jpg |
+| `26971fa5-ba2b-4763-bb2b-f91ddc45e0bb` | 2026-09-26 | approved | 2026-09-07 | Live Music | Live Music | 6 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/54a230dd-2230-4351-bde5-4b6fe666cb81.jpg |
+| `e7340f7f-3900-4830-b9d4-4d6f1d4db82c` | 2026-09-30 | approved | 2026-09-09 | Jade Chang w/ Special Guests, "What A Time To Be | Chloe Lauter w/ Keala Kendall, "THE  | 27 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/0feb68eb-1c43-4238-a265-cbe0dceac215.jpg |
+| `42cd3fa6-b5f5-4559-a070-ae956d4776e2` | 2026-09-20 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `3eea7c0a-78f1-465a-882e-487a163ef44d` | 2026-09-24 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `35170744-9831-4b29-bdae-e2fccf585150` | 2026-09-25 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `d230d7b7-f937-41d3-8a19-c7c6b0f66c21` | 2026-10-02 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `08888818-f6b5-4e6c-b4d6-02051e27291b` | 2026-10-03 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `87324171-32e3-4b49-a511-92647c52598d` | 2026-10-08 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `f5ad6f1a-c13f-4d2e-9bb2-95482c82f076` | 2026-10-09 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `3b0cc298-45d9-4351-9c82-267b89e8ee15` | 2026-10-10 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `193cdbfd-df19-4fcb-bb70-c0301f97b9b1` | 2026-10-11 | approved | 2026-09-12 | Music Performance | Music Performance | 4 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/83e555cb-b041-4b54-b179-cd308434984b.jpg |
+| `e0bd2726-b2e8-49e7-96b2-9ad312ca47f3` | 2026-10-11 | approved | 2026-09-19 | PRETTY BUT WICKED PRESENTS: ML BUCH | HONESTAV – THE SWEET AMERICAN BOY TO | 25 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/e236ad68-a8ea-4677-ac56-ba4340eac873.jpg |
+| `fd548430-c591-46c1-a16a-30e2a1ac217b` | 2026-09-29 | approved | 2026-09-19 | Guadalupe Rosales, "East of the River" | Chloe Lauter w/ Keala Kendall, "THE  | 27 | https://szjwuelaiawmqpbdubtp.supabase.co/storage/v1/object/public/event-flyers/flyers/0feb68eb-1c43-4238-a265-cbe0dceac215.jpg |
+
+## event_date 2099-07-12
+
+`782657a3-24c7-4898-8aca-62523e3d4fc1`, "Test DJ Night", came in on 2026-06-19 through `/api/agent/submit` (`posted_by: test`, `source_url: https://example.com/e/1`). It was already `status = rejected` with `metadata.reject_reason = implausible_date`, so it never showed publicly. Left as rejected. That route, the admin editor, both create flows and the scout now reject dates more than 18 months out, and `db/schema_metadata_object_and_date_horizon.sql` adds the same rule as a trigger.
