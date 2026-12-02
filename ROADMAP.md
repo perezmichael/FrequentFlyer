@@ -271,6 +271,100 @@ so each layout covers many outlets:
 - **Before building:** check each platform's current specs and safe zones,
   because they change often.
 
+### 14. Event data quality, standardization and platform readiness *(added 2026-12-02)*
+
+**Why:** the database is becoming a record of LA's event activity, not just
+the backend for the site. As of 2026-12-02: 3,880 events (3,631 past, 249
+upcoming), 156 venues, 51 recurring nights, a separate performer table,
+promoter text on 2,378 events, and 219 tracked clicks (2026-08-08 to
+2026-12-02). Past events are already kept, not deleted. Make the records
+reliable and consistent enough to analyse, and later to offer as a data feed.
+
+**Order:** categories first, then the rest.
+
+> **Before you start:** 27 events have `metadata` overwritten with a bare
+> flyer URL, and one is dated 2099-07-12. It's a small fix, queued as its own
+> task. Do it first or alongside, so the category migration doesn't run over
+> broken rows.
+
+#### 14.1 Standardize categories *(first priority)*
+
+`events.event_vibe` is free text written by the scrapers: 806 distinct values,
+254 blank, 553 used only once. Only 1,035 of 3,880 (27%) match the existing
+canonical list. The top 50 labels cover 68% of events and the top 200 cover
+83%, so a mapping table handles most of it and a model pass handles the long
+tail.
+
+- **Start from the lists we already have, not a generic taxonomy.**
+  `src/features/frequent-flyer/data/vibes.ts` defines 21 canonical vibes, and
+  `recurringCategories.ts` defines 12 for recurring nights. Trim or merge to
+  about 15 top-level categories that reflect what FF actually covers. Music
+  should probably split (live music vs. DJ/nightlife), since it's the biggest
+  bucket. Generic categories like Sports may not earn a slot.
+- **Keep the original text.** Leave `event_vibe` as is, and add `category`
+  (primary) and `categories` (secondary, an array) alongside it.
+- **Keep an explicit mapping table** (`category_map`: raw label → canonical).
+  Categories are derived from it, so a later taxonomy change means re-running
+  the mapping, not losing history. That makes the migration reversible.
+- **Validate on the way in.** The scrapers (`master_scout.py`,
+  `eventbrite_scout.py`, `ra_scout.py`, `scout_benny.py`, `import_flyers.py`),
+  `/api/agent/submit` and the admin editor should all write a canonical
+  category. Give the Gemini prompt the closed list.
+- **Then simplify what reads it.** `vibeEmoji.ts` keyword matching and the
+  `?vibe=` substring match in `/api/v1/events` exist only because the data is
+  free text. Both can switch to the canonical field (keep `?vibe=` for
+  compatibility).
+
+#### 14.2 Separate source URL from ticket URL
+
+Today `source_url` is the only link (filled on 55% of events). Add
+`ticket_url` and keep `source_url` as where we found the event. Migrate by
+copying the existing value to whichever field it actually is (for example,
+Eventbrite or DICE links are ticket links), then send outbound clicks to the
+ticket link.
+
+#### 14.3 Organizers as their own records
+
+Turn `metadata.promoter` text (2,378 events) into an `organizers` table plus an
+`event_organizers` join, on the same pattern as `talent` / `event_talent`.
+Normalize names automatically, then match ambiguous ones by hand in `/admin`.
+That makes it possible to answer: who produces the most events, where, and
+with how much traffic.
+
+#### 14.4 Event lifecycle, separate from review
+
+`status` currently mixes review state (`approved` / `pending` / `rejected` /
+`planned`). Keep that as review state and add a separate lifecycle field:
+`scheduled` / `canceled` / `postponed`. "Happened" comes from the date, so it
+doesn't need storing. Add `last_verified_at` per event (venues already have
+`last_scouted_at`), set whenever a re-scrape confirms the listing.
+
+**Clear the review backlog:** 1,507 events are pending (39%). Most are
+probably past. Bulk-resolve past pending rows to an "expired, unreviewed"
+state rather than reviewing them, then review upcoming ones first.
+
+#### 14.5 Page views alongside clicks
+
+`link_clicks` already logs outbound clicks with a `surface`. Add event detail
+views on the same principles: no personal data, city-level geo at most, and
+basic bot filtering. Then click-through rate = clicks ÷ views over a stated
+period.
+
+#### 14.6 Collection metrics
+
+Track monthly: events collected, **unique after dedup**, % verified, %
+published. The 600–900 events a month since August are raw rows, including
+pending, rejected and duplicates, so they overstate coverage.
+
+#### 14.7 API documentation and data rights
+
+`/api/v1/events` (and `/neighborhoods`) already exists with rate limiting.
+Document its endpoints, fields, update frequency, limits and versioning.
+Before any data feed is offered outside FF, record what FF has the right to
+redistribute: our own curation (picks, notes, categories, vibe scores) is
+ours, but scraped descriptions and venue or promoter images are not. The
+`metadata.image_source` field is a start on that.
+
 ---
 
 ## P3 — Cleanup
