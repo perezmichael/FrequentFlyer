@@ -233,6 +233,44 @@ Starting points for planning:
 - To decide: is each one a web page (`/picks`, `/free` and so on) that the
   post links to, an export from the carousel kit, or both?
 
+### 13. Kit exports for every post format *(idea, added 2026-12-02, not yet planned)*
+
+**Problem:** the kit (`/admin/kit`) draws every slide at one size, 1080×1350
+(4:5), as the hardcoded `W`/`H` in `KitClient.tsx` and `CoverSlide.tsx`.
+Cropping that to a Reel (9:16) cut it badly.
+
+**Plan by aspect ratio, not by platform.** Most platforms share a few canvases,
+so each layout covers many outlets:
+
+| Canvas | Size | Covers |
+|---|---|---|
+| **Portrait 4:5** | 1080×1350 | IG feed and carousels, Facebook feed, Threads. *This is today's kit.* |
+| **Portrait 3:4** | 1080×1440 | IG feed at the taller size its profile grid now shows. Check whether it beats 4:5 |
+| **Vertical 9:16** | 1080×1920 | IG Reels and Stories, Facebook Reels and Stories, TikTok (video and photo carousels), Snapchat, YouTube Shorts |
+| **Pin 2:3** | 1000×1500 | Pinterest, which suits "things to do in LA" searches |
+| **Landscape 1.91:1** | 1200×630 | Link previews (Open Graph), the newsletter, X |
+
+**Notes for planning:**
+
+- **9:16 needs its own layout, not a crop.** Each app's buttons and captions
+  cover parts of the frame. Keep text out of roughly the top 250px, the bottom
+  400px, and the right 120px (TikTok's button column). Add toggleable
+  safe-zone guides to the kit preview.
+- **A Reel's cover shows as a 3:4 crop in the profile grid,** so the 9:16
+  cover needs its key content centred.
+- **The flyer-plus-caption shape changes per canvas.** At 4:5 it's flyer over
+  a 300px cream panel. At 9:16 the flyer can sit full-bleed with the caption
+  inside the safe zone. At 1.91:1 they go side by side.
+- **Export:** a format picker, then a per-slide or zip download named by
+  format (`2026-12-05_reel_01.png`).
+- **Later:** video (a slow zoom or slide-through as MP4) would make these real
+  Reels and TikToks, not stills. It's a bigger build, so do it as a separate
+  step.
+- **Maybe:** a printable flyer (Letter, or 11×17) for venue windows. It's on
+  brand, but it's a different kind of output.
+- **Before building:** check each platform's current specs and safe zones,
+  because they change often.
+
 ---
 
 ## P3 — Cleanup
