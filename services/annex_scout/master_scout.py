@@ -115,8 +115,16 @@ def generate_resilient(prompt, tries_per_model=2):
                     raise
                 if "402" in text:          # depleted credits, not a rate limit
                     raise
+                # A timeout already cost GEMINI_TIMEOUT_MS; asking the same
+                # stuck model again doubles that for nothing. Move straight to
+                # the next model. (On 2026-12-03 single calls took 7-8 minutes
+                # to answer after a fallback, and two venues ate 18 of the
+                # run's 45 minutes.)
+                if timed_out:
+                    print(f"      ⏳ {model} timed out after {GEMINI_TIMEOUT_MS // 1000}s — trying the next model")
+                    break
                 wait = 2 ** attempt * 3
-                print(f"      ⏳ {model} {'timed out' if timed_out else 'busy'} — retrying in {wait}s")
+                print(f"      ⏳ {model} busy — retrying in {wait}s")
                 time.sleep(wait)
         if model != GEMINI_FALLBACKS[-1]:
             print(f"      ↪ falling back from {model}")
