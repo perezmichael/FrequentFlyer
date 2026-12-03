@@ -72,7 +72,16 @@ if not SUPABASE_URL.startswith("http"):
     )
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# A per-request timeout. The client's default is none, and on 2026-12-02 one
+# curation call simply never returned: the run sat silent for 21 minutes until
+# the workflow's 45-minute limit cancelled it, and the 14 venues after it were
+# never scouted. 90 seconds is far past a normal answer (seconds) and short
+# enough that a stuck call costs one venue, not the rest of the night.
+GEMINI_TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "90000"))
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY"),
+    http_options=genai.types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
+)
 
 
 def generate_resilient(prompt, tries_per_model=2):
@@ -97,14 +106,17 @@ def generate_resilient(prompt, tries_per_model=2):
             except Exception as err:
                 last = err
                 text = str(err)
-                # Only capacity and rate errors are worth retrying. A 404 (model
-                # retired) or 402 (no credits) will fail identically forever.
-                if not any(s in text for s in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED")):
+                # Only capacity, rate and timeout errors are worth retrying. A
+                # 404 (model retired) or 402 (no credits) will fail identically
+                # forever. A timeout (httpx.ReadTimeout, "timed out") is a stuck
+                # model, and the next one in GEMINI_FALLBACKS usually answers.
+                timed_out = "timed out" in text.lower() or "Timeout" in type(err).__name__
+                if not timed_out and not any(s in text for s in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED")):
                     raise
                 if "402" in text:          # depleted credits, not a rate limit
                     raise
                 wait = 2 ** attempt * 3
-                print(f"      ⏳ {model} busy — retrying in {wait}s")
+                print(f"      ⏳ {model} {'timed out' if timed_out else 'busy'} — retrying in {wait}s")
                 time.sleep(wait)
         if model != GEMINI_FALLBACKS[-1]:
             print(f"      ↪ falling back from {model}")
