@@ -4,7 +4,8 @@
  * La Sabina is the evening natural-wine bar inside MillCross Coffee Bar &
  * Kitchen. It has no web calendar — the month goes out as one poster on
  * @lasabinawinebar — so it lives here rather than in the scout's venues.json.
- * One flyer (the month's lineup) is attached to every event.
+ * The month's lineup poster is attached to every event, except Pour Decisions,
+ * which has its own flyer.
  *
  * Pour Decisions is on 12/9, not the 12/16 the poster prints: the post's own
  * caption carries a correction.
@@ -48,7 +49,7 @@ const EVENTS = [
         description: 'A guided coffee tasting hosted by the MillCross roasting team.',
     }),
     ev('2026-12-09', '18:00', '21:00', 'Pour Decisions: Guided Wine Tasting', {
-        vibe: 'Food & Drink', score: 7,
+        vibe: 'Food & Drink', score: 7, flyer: 'pour-decisions.jpg',
         description: 'Monthly curated natural wine flights and bites, hosted by Hope. Moved to 12/9 from the poster’s 12/16.',
     }),
     ev('2026-12-10', '19:00', '22:00', 'Jazz Night: Rory Glassford Trio', {

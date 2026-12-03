@@ -93,6 +93,10 @@ const hhmm = t => (t ? `${t}:00` : null);
  */
 export async function runSeed({ inbox, source, venues, events }) {
     const DRY = process.argv.includes('--dry-run');
+    // Opt-in, same as import_flyers.py: by default an existing flyer is never
+    // overwritten (it may be a venue's own artwork). Pass this when you've gone
+    // back and got the real poster, e.g. to replace a cropped screenshot.
+    const REPLACE_FLYERS = process.argv.includes('--replace-flyers');
     const INBOX = path.join(ROOT, inbox);
     const { url: SUPABASE_URL, key: KEY } = loadEnv();
     if (!SUPABASE_URL || !KEY) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_KEY missing (env or .env.local)');
@@ -231,11 +235,12 @@ export async function runSeed({ inbox, source, venues, events }) {
         const art = flyer ? '' : '  [NO FLYER — file missing]';
 
         if (hit) {
-            console.log(`event  ~ ${stamp}  ${when}  ${e.name}  [updating existing row "${hit.event_name}"]${art}`);
+            const swap = REPLACE_FLYERS && flyer && hit.flyer_url && hit.flyer_url !== flyer.url ? '  [flyer replaced]' : '';
+            console.log(`event  ~ ${stamp}  ${when}  ${e.name}  [updating existing row "${hit.event_name}"]${art}${swap}`);
             if (!DRY) {
-                // Never overwrite artwork that's already there.
+                // Never overwrite artwork that's already there — unless asked.
                 const patch = { ...row, metadata: { ...(hit.metadata || {}), ...metadata } };
-                if (hit.flyer_url) delete patch.flyer_url;
+                if (hit.flyer_url && !REPLACE_FLYERS) delete patch.flyer_url;
                 await sb(`events?id=eq.${hit.id}`, { method: 'PATCH', body: JSON.stringify(patch) });
             }
             updated++;
