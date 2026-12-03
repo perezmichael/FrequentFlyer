@@ -345,10 +345,12 @@ state rather than reviewing them, then review upcoming ones first.
 
 #### 14.5 Page views alongside clicks
 
-`link_clicks` already logs outbound clicks with a `surface`. Add event detail
-views on the same principles: no personal data, city-level geo at most, and
-basic bot filtering. Then click-through rate = clicks ÷ views over a stated
-period.
+**Mostly built already.** PostHog (live since 2026-08-25) records `$pageview`,
+`event_opened` (the detail sheet, which page views can't see) and
+`outbound_click`, and `link_clicks` keeps clicks in our own database. What's
+left: click-through rate per event and per venue (opens ÷ clicks over a stated
+period), and deciding whether views also need copying into Supabase so they
+join to venues and organizers the way clicks do.
 
 #### 14.6 Collection metrics
 
