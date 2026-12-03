@@ -8,6 +8,7 @@ from io import BytesIO
 from playwright.sync_api import sync_playwright
 from supabase import create_client, Client
 from google import genai
+from google.genai import types as genai_types
 from dotenv import load_dotenv
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -32,6 +33,24 @@ GEMINI_FALLBACKS = [
         "GEMINI_FALLBACKS", f"{GEMINI_MODEL},gemini-3.6-flash,gemini-3.1-flash-lite"
     ).split(",") if m.strip()
 ]
+
+# Seconds before one Gemini call is abandoned. There was no limit, and on
+# 2026-12-02 a single call to curate Cafe Tondo hung for 21 minutes until the
+# Actions job hit its 45-minute ceiling and was cancelled. A normal curation
+# answers in well under a minute; two minutes is generous.
+GEMINI_TIMEOUT_S = int(os.getenv("FF_GEMINI_TIMEOUT_S", "120"))
+
+# Minutes of scraping before the run stops starting new venues, so it ends
+# cleanly with a summary instead of being killed by the job timeout (55 min
+# in scout.yml). Venues not reached sort to the front of the next run.
+RUN_BUDGET_MIN = float(os.getenv("FF_RUN_BUDGET_MIN", "40"))
+
+# Consecutive venues where every model was busy before the run gives up on
+# Gemini for the day. On 2026-12-02 every model answered 503 "high demand" for
+# half an hour straight; each venue spent minutes being told no, and the run
+# died having curated almost nothing. Three in a row means the outage isn't
+# a blip, and the remaining venues are better left for tomorrow.
+MAX_BUSY_VENUES = int(os.getenv("FF_MAX_BUSY_VENUES", "3"))
 
 # 1. Setup
 #
@@ -72,43 +91,87 @@ if not SUPABASE_URL.startswith("http"):
     )
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY"),
+    # Milliseconds. The SDK has no timeout by default.
+    http_options=genai_types.HttpOptions(timeout=GEMINI_TIMEOUT_S * 1000),
+)
 
 
-def generate_resilient(prompt, tries_per_model=2):
+class GeminiBusy(Exception):
+    """Every model was overloaded or timed out. Not the request's fault."""
+
+
+def _is_capacity_error(err):
+    """
+    True for "try again later" failures: a busy model, a rate limit, or our own
+    timeout. A 404 (model retired) or 402 (no credits) will fail identically
+    forever, so those are not capacity errors and are raised as-is.
+    """
+    text = str(err)
+    if "402" in text:          # depleted credits, not a rate limit
+        return False
+    if any(s in text for s in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED")):
+        return True
+    # The timeout surfaces as an httpx/httpcore exception, which the SDK does
+    # not wrap. Match by name so this needs no import of the transport.
+    return "Timeout" in type(err).__name__ or "timed out" in text.lower()
+
+
+# The model that last answered. Tried first on the next call, so a run that
+# found a working model doesn't pay for the busy one at every venue.
+_preferred_model = None
+
+
+def generate_resilient(prompt, tries_per_model=1, deadline=None):
     """
     Ask Gemini, surviving a busy model.
 
     503 UNAVAILABLE means "experiencing high demand ... try again later" — a
-    statement about capacity, not about the request. There was no retry here,
-    so one transient 503 silently cost that venue for the night, and a busy
-    evening could empty a whole run. Measured on the free tier: 3.8-flash
-    returned 503 three times out of three while 3.5-flash answered every time,
-    so falling through to a different model recovers faster than waiting.
+    statement about capacity, not about the request. Falling through to a
+    different model recovers faster than waiting on the same one: 3.8-flash
+    returned 503 three times out of three while 3.5-flash answered every time.
 
-    Raises the last error if everything is busy, which keeps the caller's
-    existing "model error" reporting intact.
+    One try per model, not two. A busy model takes about a minute to say no,
+    so each retry cost a minute per venue — on 2026-12-02, six minutes for a
+    single venue that never got an answer.
+
+    `deadline` is a time.monotonic() value; no new call starts after it.
+
+    Raises GeminiBusy when every model is busy, so the caller can tell an
+    outage apart from a real error.
     """
+    global _preferred_model
+    order = list(GEMINI_FALLBACKS)
+    if _preferred_model in order:
+        order.remove(_preferred_model)
+        order.insert(0, _preferred_model)
+
     last = None
-    for model in GEMINI_FALLBACKS:
+    for i, model in enumerate(order):
         for attempt in range(tries_per_model):
+            if deadline is not None and time.monotonic() >= deadline:
+                raise GeminiBusy(f"run time budget reached (last error: {last})")
+            started = time.monotonic()
             try:
-                return client.models.generate_content(model=model, contents=prompt)
+                response = client.models.generate_content(model=model, contents=prompt)
             except Exception as err:
+                if not _is_capacity_error(err):
+                    raise
                 last = err
-                text = str(err)
-                # Only capacity and rate errors are worth retrying. A 404 (model
-                # retired) or 402 (no credits) will fail identically forever.
-                if not any(s in text for s in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED")):
-                    raise
-                if "402" in text:          # depleted credits, not a rate limit
-                    raise
-                wait = 2 ** attempt * 3
-                print(f"      ⏳ {model} busy — retrying in {wait}s")
-                time.sleep(wait)
-        if model != GEMINI_FALLBACKS[-1]:
+                took = time.monotonic() - started
+                print(f"      ⏳ {model} busy after {took:.0f}s — {type(err).__name__}")
+                if attempt < tries_per_model - 1:
+                    time.sleep(2 ** attempt * 3)
+                continue
+            if model != _preferred_model:
+                if _preferred_model:
+                    print(f"      ↪ {model} answered; trying it first from now on")
+                _preferred_model = model
+            return response
+        if i < len(order) - 1:
             print(f"      ↪ falling back from {model}")
-    raise last
+    raise GeminiBusy(f"all {len(order)} models busy (last error: {last})")
 
 # Load the "Soul Doc" (Manifesto)
 with open('vibedoc.md', 'r') as f:
@@ -1137,6 +1200,24 @@ def run_master_scout():
     week_key = now.strftime("%G-W%V")
     print(f"🚀 MASTER SCOUT START (Today is {today}, scouting {week_start_str} to {week_end_str})")
 
+    # Least recently scouted first. A run that stops early (time budget, or
+    # Gemini down) used to restart from the top of venues.json next time, so
+    # the same venues at the bottom were never reached. last_scouted_at only
+    # moves when a venue finishes cleanly, so anything cut off sorts first.
+    # Never-scouted venues ('') come before everything; ties keep file order.
+    try:
+        rows = supabase.table("venues").select("name,last_scouted_at").execute().data
+        last_scouted = {r["name"]: r.get("last_scouted_at") or "" for r in rows}
+        venues.sort(key=lambda v: last_scouted.get(v["name"], ""))
+    except Exception as e:
+        print(f"⚠️  Could not read last_scouted_at, using venues.json order: {e}")
+
+    run_deadline = time.monotonic() + RUN_BUDGET_MIN * 60
+    gemini_busy = 0            # venues lost to an outage, a subset of gemini_failed
+    busy_streak = 0            # consecutive venues where every model was busy
+    stopped_early = None       # why the run stopped before the end, if it did
+    not_reached = []
+
     with sync_playwright() as p:
         # Launch a "Headless" browser (no window pops up)
         # STEALTH MODE: Add args to hide the fact that we are a bot
@@ -1145,7 +1226,20 @@ def run_master_scout():
             args=["--disable-blink-features=AutomationControlled"]
         )
 
-        for v in venues:
+        for idx, v in enumerate(venues):
+            # Stop starting new venues once the budget is spent or Gemini is
+            # plainly down, and say so. Ending here, rather than being killed
+            # by the job timeout, keeps the summary and a readable result.
+            if time.monotonic() >= run_deadline:
+                stopped_early = f"time budget of {RUN_BUDGET_MIN:g} minutes reached"
+            elif busy_streak >= MAX_BUSY_VENUES:
+                stopped_early = (f"every Gemini model was busy for {busy_streak} "
+                                 "venues in a row")
+            if stopped_early:
+                not_reached = [x["name"] for x in venues[idx:] if x.get("url")]
+                print(f"\n⏹️  Stopping early: {stopped_early}.")
+                break
+
             # Some entries exist only to carry coordinates (venues with no
             # working events page — see venues.json). Skip them instead of
             # attempting goto(None) on every run.
@@ -1363,7 +1457,8 @@ def run_master_scout():
             """
 
             try:
-                response = generate_resilient(prompt)
+                response = generate_resilient(prompt, deadline=run_deadline)
+                busy_streak = 0
                 cleaned = response.text.replace('```json', '').replace('```', '').strip()
                 if not cleaned:
                     print(f"   ⚠️  Empty response from Gemini for {v['name']}")
@@ -1377,6 +1472,19 @@ def run_master_scout():
                 events = json.loads(cleaned)
                 gemini_ok += 1
                 print(f"   🔮 Gemini found {len(events)} events.")
+            except GeminiBusy as e:
+                # Not this venue's fault. The page hash isn't saved, so it
+                # retries next run, and sorts to the front of it.
+                gemini_failed += 1
+                gemini_busy += 1
+                busy_streak += 1
+                print(f"❌ Gemini busy for {v['name']}: {e}")
+                barren_this_run.append(f"{v['name']} (model busy)")
+                try:
+                    context.close()
+                except:
+                    pass
+                continue
             except Exception as e:
                 gemini_failed += 1
                 print(f"❌ Gemini Error for {v['name']}: {e}")
@@ -1716,7 +1824,20 @@ def run_master_scout():
         browser.close()
 
     # Always summarise, so a glance at the log answers "did this do anything?"
-    print(f"\n📊 Gemini: {gemini_ok} ok, {gemini_failed} failed")
+    print(f"\n📊 Gemini: {gemini_ok} ok, {gemini_failed} failed"
+          + (f" ({gemini_busy} because every model was busy)" if gemini_busy else ""))
+
+    # An early stop is normal on a bad Gemini day and the run stays green if
+    # anything got curated, but it shouldn't be invisible. ::warning:: puts it
+    # on the run's summary page in Actions, not only deep in the log.
+    if stopped_early:
+        print(f"\n⏹️  Stopped early ({stopped_early}). {len(not_reached)} venue(s) "
+              "not reached; they go first next run:")
+        for name in not_reached:
+            print(f"     · {name}")
+        if os.getenv("GITHUB_ACTIONS"):
+            print(f"::warning::Scout stopped early: {stopped_early}. "
+                  f"{len(not_reached)} venue(s) left for the next run.")
 
     if barren_this_run:
         print(f"\n🌵 Produced nothing this run ({len(barren_this_run)}/{len(venues)}):")
@@ -1740,6 +1861,13 @@ def run_master_scout():
     # Deliberately not a percentage threshold: partial failure is ordinary for
     # a scraper reading 40 sites it doesn't control.
     if gemini_failed > 0 and gemini_ok == 0:
+        if gemini_busy == gemini_failed:
+            raise SystemExit(
+                f"every Gemini call failed because the models were busy "
+                f"({gemini_busy} venue(s)) — the run scraped nothing. This is "
+                "Gemini capacity, not a bad key. If it keeps happening, the "
+                "free tier is the cause; a paid GEMINI_API_KEY avoids it."
+            )
         raise SystemExit(
             f"every Gemini call failed ({gemini_failed}/{gemini_failed}) — "
             "the run scraped nothing. Check GEMINI_API_KEY in Actions secrets "
