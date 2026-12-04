@@ -192,7 +192,7 @@ export async function runSeed({ inbox, source, venues, events }) {
         if (!venueId) { console.log(`event  ! ${e.name} — no venue row, skipped`); continue; }
 
         const flyer = e.flyer ? await flyerUrl(e.flyer) : null;
-        if (e.flyer && !flyer) noFlyer++;
+        if (!flyer) noFlyer++;
 
         // An exact title match on the same date counts across every venue (a
         // scraper may have filed the show under a sibling room). A loose
@@ -252,6 +252,6 @@ export async function runSeed({ inbox, source, venues, events }) {
     }
 
     const picks = events.filter(e => e.pick).length;
-    console.log(`\n${created} new, ${updated} updated, ${picks} stamped as FF Picks, ${noFlyer} still waiting on a flyer file.`);
+    console.log(`\n${created} new, ${updated} updated, ${picks} stamped as FF Picks, ${noFlyer} without a flyer.`);
     if (DRY) console.log('Nothing was written. Re-run without --dry-run to apply.');
 }
