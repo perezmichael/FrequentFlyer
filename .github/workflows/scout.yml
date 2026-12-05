@@ -27,15 +27,12 @@ jobs:
     # single venue. Move this only together with a Playwright upgrade that
     # lists the newer image as supported.
     runs-on: ubuntu-24.04
-    # A full pass is ~38 venues of Playwright plus Gemini calls. The page-hash
-    # check skips unchanged venues, so most days are far shorter than this.
-    #
-    # The script stops starting new venues after FF_RUN_BUDGET_MIN (40) and
-    # ends with a summary; this ceiling is the backstop above that, leaving
-    # room for setup and a venue that's mid-scrape. It was 45 with no budget
-    # in the script, and on 2026-12-02 a Gemini outage ran the job into it,
-    # so the run was cancelled with no summary at all.
-    timeout-minutes: 55
+    # A full pass is ~43 venues of Playwright plus Gemini calls; a normal day
+    # is ~25 min, since the page-hash check skips unchanged venues. 45 wasn't
+    # enough headroom: a catch-up pass after downtime ran past it, and so did
+    # a single hung Gemini call (now capped by GEMINI_TIMEOUT_MS). Venues at
+    # the end of venues.json are the ones a cancelled run never reaches.
+    timeout-minutes: 75
 
     steps:
       - uses: actions/checkout@v4
