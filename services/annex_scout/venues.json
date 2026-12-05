@@ -267,10 +267,10 @@
   },
   {
     "name": "The Bellwether",
-    "url": "https://thebellwetherla.com/shows/",
-    "neighborhood": "Koreatown",
-    "lat": 34.06241,
-    "lng": -118.29857
+    "url": "https://thebellwetherla.com/",
+    "neighborhood": "DTLA",
+    "lat": 34.0562378,
+    "lng": -118.2584445
   },
   {
     "name": "The Glass House",
