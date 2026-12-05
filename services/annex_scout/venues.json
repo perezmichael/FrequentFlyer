@@ -183,7 +183,7 @@
   },
   {
     "name": "Book Show",
-    "url": "https://www.bookshowla.com",
+    "url": null,
     "neighborhood": "Highland Park",
     "lat": 34.1064,
     "lng": -118.1981
@@ -278,13 +278,6 @@
     "neighborhood": "Pomona",
     "lat": 34.0575,
     "lng": -117.75146
-  },
-  {
-    "name": "Programme",
-    "url": "https://programmehq.com/",
-    "neighborhood": "Fullerton",
-    "lat": 33.87432,
-    "lng": -117.88745
   },
   {
     "name": "Catch One",
