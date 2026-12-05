@@ -33,6 +33,13 @@ GEMINI_FALLBACKS = [
     ).split(",") if m.strip()
 ]
 
+# Consecutive venues where every model was busy before the run stops asking
+# Gemini for the day. On 2026-12-03 the run went 3 ok / 19 failed, spending
+# most of its time being refused, and still showed green. Three in a row means
+# the outage isn't a blip. The venues left over sort to the front of the next
+# run (see the ordering in run_master_scout), so stopping loses nothing.
+MAX_BUSY_VENUES = int(os.getenv("FF_MAX_BUSY_VENUES", "3"))
+
 # 1. Setup
 #
 # The repo-root .env.local is the single source of truth, loaded first so it
@@ -84,6 +91,10 @@ client = genai.Client(
 )
 
 
+class GeminiBusy(Exception):
+    """Every model was busy or timed out — capacity, not the request."""
+
+
 def generate_resilient(prompt, tries_per_model=2):
     """
     Ask Gemini, surviving a busy model.
@@ -95,8 +106,8 @@ def generate_resilient(prompt, tries_per_model=2):
     returned 503 three times out of three while 3.5-flash answered every time,
     so falling through to a different model recovers faster than waiting.
 
-    Raises the last error if everything is busy, which keeps the caller's
-    existing "model error" reporting intact.
+    Raises GeminiBusy if every model is busy or timed out, so the caller can
+    tell an outage apart from a real error. Anything else is raised as-is.
     """
     last = None
     for model in GEMINI_FALLBACKS:
@@ -128,7 +139,7 @@ def generate_resilient(prompt, tries_per_model=2):
                 time.sleep(wait)
         if model != GEMINI_FALLBACKS[-1]:
             print(f"      ↪ falling back from {model}")
-    raise last
+    raise GeminiBusy(f"all {len(GEMINI_FALLBACKS)} models busy (last error: {last})") from last
 
 # Load the "Soul Doc" (Manifesto)
 with open('vibedoc.md', 'r') as f:
@@ -1157,6 +1168,22 @@ def run_master_scout():
     week_key = now.strftime("%G-W%V")
     print(f"🚀 MASTER SCOUT START (Today is {today}, scouting {week_start_str} to {week_end_str})")
 
+    # Least recently scouted first. A run that stops early (Gemini down, or
+    # the job timeout) used to restart from the top of venues.json, so the
+    # same venues at the bottom were the ones never reached. last_scouted_at
+    # only moves when a venue finishes cleanly, so anything a run missed sorts
+    # first next time. Never-scouted venues ('') lead; ties keep file order.
+    try:
+        rows = supabase.table("venues").select("name,last_scouted_at").execute().data
+        last_scouted = {r["name"]: r.get("last_scouted_at") or "" for r in rows}
+        venues.sort(key=lambda v: last_scouted.get(v["name"], ""))
+    except Exception as e:
+        print(f"⚠️  Could not read last_scouted_at, using venues.json order: {e}")
+
+    gemini_busy = 0            # venues lost to an outage; a subset of gemini_failed
+    busy_streak = 0            # consecutive venues where every model was busy
+    not_reached = []           # venues skipped because the run stopped early
+
     with sync_playwright() as p:
         # Launch a "Headless" browser (no window pops up)
         # STEALTH MODE: Add args to hide the fact that we are a bot
@@ -1165,7 +1192,13 @@ def run_master_scout():
             args=["--disable-blink-features=AutomationControlled"]
         )
 
-        for v in venues:
+        for idx, v in enumerate(venues):
+            if busy_streak >= MAX_BUSY_VENUES:
+                not_reached = [x["name"] for x in venues[idx:] if x.get("url")]
+                print(f"\n⏹️  Stopping early: every Gemini model was busy for "
+                      f"{busy_streak} venues in a row.")
+                break
+
             # Some entries exist only to carry coordinates (venues with no
             # working events page — see venues.json). Skip them instead of
             # attempting goto(None) on every run.
@@ -1384,6 +1417,7 @@ def run_master_scout():
 
             try:
                 response = generate_resilient(prompt)
+                busy_streak = 0
                 cleaned = response.text.replace('```json', '').replace('```', '').strip()
                 if not cleaned:
                     print(f"   ⚠️  Empty response from Gemini for {v['name']}")
@@ -1397,6 +1431,19 @@ def run_master_scout():
                 events = json.loads(cleaned)
                 gemini_ok += 1
                 print(f"   🔮 Gemini found {len(events)} events.")
+            except GeminiBusy as e:
+                # Not this venue's fault. Its page hash isn't saved, so it
+                # retries next run, and sorts to the front of it.
+                gemini_failed += 1
+                gemini_busy += 1
+                busy_streak += 1
+                print(f"❌ Gemini busy for {v['name']}: {e}")
+                barren_this_run.append(f"{v['name']} (model busy)")
+                try:
+                    context.close()
+                except:
+                    pass
+                continue
             except Exception as e:
                 gemini_failed += 1
                 print(f"❌ Gemini Error for {v['name']}: {e}")
@@ -1736,7 +1783,24 @@ def run_master_scout():
         browser.close()
 
     # Always summarise, so a glance at the log answers "did this do anything?"
-    print(f"\n📊 Gemini: {gemini_ok} ok, {gemini_failed} failed")
+    print(f"\n📊 Gemini: {gemini_ok} ok, {gemini_failed} failed"
+          + (f" ({gemini_busy} because every model was busy)" if gemini_busy else ""))
+
+    if not_reached:
+        print(f"\n⏹️  Stopped early — {len(not_reached)} venue(s) not reached; "
+              "they go first next run:")
+        for name in not_reached:
+            print(f"     · {name}")
+
+    # Mostly-failed runs stay green (some venues did get curated, and partial
+    # failure is ordinary for a scraper), but shouldn't look like a clean
+    # pass. 2026-12-03 went 3 ok / 19 failed under a plain green check.
+    # ::warning:: shows on the run's summary page in Actions, not only in the log.
+    if os.getenv("GITHUB_ACTIONS") and gemini_ok > 0 and (gemini_failed > gemini_ok or not_reached):
+        parts = [f"Gemini {gemini_ok} ok / {gemini_failed} failed"]
+        if not_reached:
+            parts.append(f"stopped early, {len(not_reached)} venue(s) left for the next run")
+        print(f"::warning::Scout degraded: {'; '.join(parts)}.")
 
     if barren_this_run:
         print(f"\n🌵 Produced nothing this run ({len(barren_this_run)}/{len(venues)}):")
@@ -1760,6 +1824,13 @@ def run_master_scout():
     # Deliberately not a percentage threshold: partial failure is ordinary for
     # a scraper reading 40 sites it doesn't control.
     if gemini_failed > 0 and gemini_ok == 0:
+        if gemini_busy == gemini_failed:
+            raise SystemExit(
+                f"every Gemini call failed because the models were busy "
+                f"({gemini_busy} venue(s)) — the run scraped nothing. This is "
+                "Gemini capacity, not a bad key; the skipped venues go first "
+                "next run. If it keeps happening, the free tier is the cause."
+            )
         raise SystemExit(
             f"every Gemini call failed ({gemini_failed}/{gemini_failed}) — "
             "the run scraped nothing. Check GEMINI_API_KEY in Actions secrets "
