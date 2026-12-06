@@ -6,7 +6,15 @@ import NavbarWrapper from "@/components/NavbarWrapper";
 import FooterWrapper from "@/components/FooterWrapper";
 import PostHogProvider from "@/components/PostHogProvider";
 import { Analytics } from "@vercel/analytics/next";
+import { BotIdClient } from "botid/client";
 import { SITE_URL, SITE_NAME, SITE_TAGLINE, IS_INDEXABLE } from "@/lib/site";
+
+// Server Actions POST back to the page they're called from, so /create covers
+// both submitEvent and generateVibeStylePublic — the two public, unauthenticated
+// mutations behind the create flow (DB writes, flyer uploads, a Gemini call).
+const botIdProtectedRoutes = [
+  { path: "/create", method: "POST" },
+];
 
 const ebGaramond = EB_Garamond({
   subsets: ["latin"],
@@ -88,6 +96,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <BotIdClient protect={botIdProtectedRoutes} />
+      </head>
       <body className={`${ebGaramond.variable} ${spaceGrotesk.variable} ${spaceMono.variable} font-sans`}>
         <PostHogProvider>
           <Suspense fallback={<div style={{ height: '60px' }} />}>

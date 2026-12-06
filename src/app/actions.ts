@@ -2,6 +2,7 @@
 
 import { genAI, GEMINI_MODEL } from '@/lib/gemini';
 import { cookies } from 'next/headers';
+import { checkBotId } from 'botid/server';
 import { VIBE_KEYS } from '@/features/frequent-flyer/data/vibes';
 
 // ---------------------------------------------------------------------------
@@ -644,6 +645,9 @@ export async function generateVibeStyle(prompt: string) {
 // Public flyer-design generator used by the /create form. Length-capped to
 // keep prompts (and AI cost) bounded since this is unauthenticated.
 export async function generateVibeStylePublic(prompt: string) {
+    const verification = await checkBotId();
+    if (verification.isBot) throw new Error('Access denied');
+
     if (!isNonEmptyString(prompt)) throw new Error('Prompt is required');
     return generateVibeStyleCore(prompt.slice(0, 500));
 }
@@ -872,6 +876,9 @@ async function flyerFromTicketPage(url: string): Promise<{ data: Buffer; mime: s
 }
 
 export async function submitEvent(input: unknown, flyerBase64?: string) {
+    const verification = await checkBotId();
+    if (verification.isBot) throw new Error('Access denied');
+
     if (!input || typeof input !== 'object') throw new Error('Invalid submission');
     const f = input as Record<string, unknown>;
 
