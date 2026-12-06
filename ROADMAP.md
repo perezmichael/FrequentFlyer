@@ -219,6 +219,7 @@ there is a steady reason to post:
 | **Free Flyer** | Free things to do |
 | **After Dark** | Nightlife |
 | **This Weekend** | Weekly roundup |
+| **Singles & Dating** | Things to do this week for singles and dates *(added 2026-12-06)* |
 
 Starting points for planning:
 
@@ -230,6 +231,13 @@ Starting points for planning:
 - **Under the Radar** needs a definition: hand-tagged, or a signal such as
   venue size or how few sources list the event.
 - **This Weekend** is a date window, and fits the existing carousel kit.
+- **Singles & Dating** needs its angle decided. It overlaps with the
+  "be a local somewhere" thread above, where the Trends data pointed at
+  *non-dating* ways to meet people. Two readings: explicit singles events
+  (speed dating, mixers), which are a small pool, or "good first-date and
+  meet-people nights" (trivia, comedy, dance nights, workshops), which the
+  existing data already has plenty of and which fits that thread. The
+  second is probably the stronger weekly post.
 - To decide: is each one a web page (`/picks`, `/free` and so on) that the
   post links to, an export from the carousel kit, or both?
 
