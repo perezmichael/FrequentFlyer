@@ -24,7 +24,6 @@ const VENUES = [
     { name: 'The Elysian' },
     { name: 'Tabula Rasa Bar' },
     { name: 'Revenge Of' },
-    { name: 'Sticky Rice Stage' },   // 1801 Sunset Blvd — the address on the Under the Mistletoe flyer
     // New.
     { name: 'Broad Street Coffee Co', neighborhood: 'Malibu', address: '3888 Cross Creek Rd, Malibu, CA 90265' },
     { name: 'The Sardine', neighborhood: 'San Pedro', address: '1101 S Pacific Ave, San Pedro, CA 90731' },
@@ -36,6 +35,7 @@ const VENUES = [
     { name: 'The Love Song', neighborhood: 'Downtown', address: '450 S Main St, Los Angeles, CA 90013' }, // from its listings
     { name: 'Sid the Cat Auditorium', neighborhood: 'South Pasadena', address: '1022 El Centro St, South Pasadena, CA 91030' },
     { name: 'Philosophical Research Society', neighborhood: 'Los Feliz', address: '3910 Los Feliz Blvd, Los Angeles, CA 90027' },
+    { name: '1801 Sunset Blvd, Echo Park', neighborhood: 'Echo Park', address: '1801 W Sunset Blvd, Los Angeles, CA 90026' }, // flyer names no venue; "Sticky Rice Stage" at this address was an Echo Park Rising festival stage
     { name: '1055 E Walnut St, Pasadena', neighborhood: 'Pasadena', address: '1055 E Walnut St, Pasadena, CA 91106' },
 ];
 
@@ -101,7 +101,7 @@ const EVENTS = [
         description: 'The after party for Together Pangea at the Regent next door: Rocket Pop!, then late-night karaoke.',
     },
     {
-        name: 'Under the Mistletoe After Party', date: '2026-12-11', start: '22:00', end: '02:00', venue: 'Sticky Rice Stage',
+        name: 'Under the Mistletoe After Party', date: '2026-12-11', start: '22:00', end: '02:00', venue: '1801 Sunset Blvd, Echo Park',
         vibe: 'DJ Night', price: 'Free', age: '21+', pick: false, score: 7, flyer: 'under-the-mistletoe-sticky-rice.jpg',
         performers: ['Pool Girl', 'Missed Shot', 'Opery'], promoter: 'Indie Hourzz, Make Out Music, Sprawl, +1 Presents',
         description: 'DJ sets from Pool Girl, a b2b with Missed Shot, Opery and a special guest.',
