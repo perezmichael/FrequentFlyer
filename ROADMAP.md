@@ -207,6 +207,174 @@ guessed. Send addresses and they get geocoded and pinned.
 
 `~/ff-uat-2026-07-26.md`, written and never run. Report item numbers.
 
+### 12. Curated collections, built for Instagram *(idea, added 2026-12-02, not yet planned)*
+
+Named collections that each work as a recurring Instagram post or series, so
+there is a steady reason to post:
+
+| Collection | What it is |
+|---|---|
+| **FF Picks** | Our favorite events |
+| **Under the Radar** | Lesser-known events |
+| **Free Flyer** | Free things to do |
+| **After Dark** | Nightlife |
+| **This Weekend** | Weekly roundup |
+| **Singles & Dating** | Things to do this week for singles and dates *(added 2026-12-06)* |
+
+Starting points for planning:
+
+- **FF Picks** already exists: the `/admin` toggle and the front page's
+  `★ FF PICKS` filter (see item 7).
+- **Free Flyer** could likely be derived from the scraped `price` field.
+- **After Dark** could come from start time and category, once times are
+  reliable (item 1).
+- **Under the Radar** needs a definition: hand-tagged, or a signal such as
+  venue size or how few sources list the event.
+- **This Weekend** is a date window, and fits the existing carousel kit.
+- **Singles & Dating** needs its angle decided. It overlaps with the
+  "be a local somewhere" thread above, where the Trends data pointed at
+  *non-dating* ways to meet people. Two readings: explicit singles events
+  (speed dating, mixers), which are a small pool, or "good first-date and
+  meet-people nights" (trivia, comedy, dance nights, workshops), which the
+  existing data already has plenty of and which fits that thread. The
+  second is probably the stronger weekly post.
+- To decide: is each one a web page (`/picks`, `/free` and so on) that the
+  post links to, an export from the carousel kit, or both?
+
+### 13. Kit exports for every post format *(idea, added 2026-12-02, not yet planned)*
+
+**Problem:** the kit (`/admin/kit`) draws every slide at one size, 1080×1350
+(4:5), as the hardcoded `W`/`H` in `KitClient.tsx` and `CoverSlide.tsx`.
+Cropping that to a Reel (9:16) cut it badly.
+
+**Plan by aspect ratio, not by platform.** Most platforms share a few canvases,
+so each layout covers many outlets:
+
+| Canvas | Size | Covers |
+|---|---|---|
+| **Portrait 4:5** | 1080×1350 | IG feed and carousels, Facebook feed, Threads. *This is today's kit.* |
+| **Portrait 3:4** | 1080×1440 | IG feed at the taller size its profile grid now shows. Check whether it beats 4:5 |
+| **Vertical 9:16** | 1080×1920 | IG Reels and Stories, Facebook Reels and Stories, TikTok (video and photo carousels), Snapchat, YouTube Shorts |
+| **Pin 2:3** | 1000×1500 | Pinterest, which suits "things to do in LA" searches |
+| **Landscape 1.91:1** | 1200×630 | Link previews (Open Graph), the newsletter, X |
+
+**Notes for planning:**
+
+- **9:16 needs its own layout, not a crop.** Each app's buttons and captions
+  cover parts of the frame. Keep text out of roughly the top 250px, the bottom
+  400px, and the right 120px (TikTok's button column). Add toggleable
+  safe-zone guides to the kit preview.
+- **A Reel's cover shows as a 3:4 crop in the profile grid,** so the 9:16
+  cover needs its key content centred.
+- **The flyer-plus-caption shape changes per canvas.** At 4:5 it's flyer over
+  a 300px cream panel. At 9:16 the flyer can sit full-bleed with the caption
+  inside the safe zone. At 1.91:1 they go side by side.
+- **Export:** a format picker, then a per-slide or zip download named by
+  format (`2026-12-05_reel_01.png`).
+- **Later:** video (a slow zoom or slide-through as MP4) would make these real
+  Reels and TikToks, not stills. It's a bigger build, so do it as a separate
+  step.
+- **Maybe:** a printable flyer (Letter, or 11×17) for venue windows. It's on
+  brand, but it's a different kind of output.
+- **Before building:** check each platform's current specs and safe zones,
+  because they change often.
+
+### 14. Event data quality, standardization and platform readiness *(added 2026-12-02)*
+
+**Why:** the database is becoming a record of LA's event activity, not just
+the backend for the site. As of 2026-12-02: 3,880 events (3,631 past, 249
+upcoming), 156 venues, 51 recurring nights, a separate performer table,
+promoter text on 2,378 events, and 219 tracked clicks (2026-08-08 to
+2026-12-02). Past events are already kept, not deleted. Make the records
+reliable and consistent enough to analyse, and later to offer as a data feed.
+
+**Order:** categories first, then the rest.
+
+> **Before you start:** 27 events have `metadata` overwritten with a bare
+> flyer URL, and one is dated 2099-07-12. It's a small fix, queued as its own
+> task. Do it first or alongside, so the category migration doesn't run over
+> broken rows.
+
+#### 14.1 Standardize categories *(first priority)*
+
+`events.event_vibe` is free text written by the scrapers: 806 distinct values,
+254 blank, 553 used only once. Only 1,035 of 3,880 (27%) match the existing
+canonical list. The top 50 labels cover 68% of events and the top 200 cover
+83%, so a mapping table handles most of it and a model pass handles the long
+tail.
+
+- **Start from the lists we already have, not a generic taxonomy.**
+  `src/features/frequent-flyer/data/vibes.ts` defines 21 canonical vibes, and
+  `recurringCategories.ts` defines 12 for recurring nights. Trim or merge to
+  about 15 top-level categories that reflect what FF actually covers. Music
+  should probably split (live music vs. DJ/nightlife), since it's the biggest
+  bucket. Generic categories like Sports may not earn a slot.
+- **Keep the original text.** Leave `event_vibe` as is, and add `category`
+  (primary) and `categories` (secondary, an array) alongside it.
+- **Keep an explicit mapping table** (`category_map`: raw label → canonical).
+  Categories are derived from it, so a later taxonomy change means re-running
+  the mapping, not losing history. That makes the migration reversible.
+- **Validate on the way in.** The scrapers (`master_scout.py`,
+  `eventbrite_scout.py`, `ra_scout.py`, `scout_benny.py`, `import_flyers.py`),
+  `/api/agent/submit` and the admin editor should all write a canonical
+  category. Give the Gemini prompt the closed list.
+- **Then simplify what reads it.** `vibeEmoji.ts` keyword matching and the
+  `?vibe=` substring match in `/api/v1/events` exist only because the data is
+  free text. Both can switch to the canonical field (keep `?vibe=` for
+  compatibility).
+
+#### 14.2 Separate source URL from ticket URL
+
+Today `source_url` is the only link (filled on 55% of events). Add
+`ticket_url` and keep `source_url` as where we found the event. Migrate by
+copying the existing value to whichever field it actually is (for example,
+Eventbrite or DICE links are ticket links), then send outbound clicks to the
+ticket link.
+
+#### 14.3 Organizers as their own records
+
+Turn `metadata.promoter` text (2,378 events) into an `organizers` table plus an
+`event_organizers` join, on the same pattern as `talent` / `event_talent`.
+Normalize names automatically, then match ambiguous ones by hand in `/admin`.
+That makes it possible to answer: who produces the most events, where, and
+with how much traffic.
+
+#### 14.4 Event lifecycle, separate from review
+
+`status` currently mixes review state (`approved` / `pending` / `rejected` /
+`planned`). Keep that as review state and add a separate lifecycle field:
+`scheduled` / `canceled` / `postponed`. "Happened" comes from the date, so it
+doesn't need storing. Add `last_verified_at` per event (venues already have
+`last_scouted_at`), set whenever a re-scrape confirms the listing.
+
+**Clear the review backlog:** 1,507 events are pending (39%). Most are
+probably past. Bulk-resolve past pending rows to an "expired, unreviewed"
+state rather than reviewing them, then review upcoming ones first.
+
+#### 14.5 Page views alongside clicks
+
+**Mostly built already.** PostHog (live since 2026-08-25) records `$pageview`,
+`event_opened` (the detail sheet, which page views can't see) and
+`outbound_click`, and `link_clicks` keeps clicks in our own database. What's
+left: click-through rate per event and per venue (opens ÷ clicks over a stated
+period), and deciding whether views also need copying into Supabase so they
+join to venues and organizers the way clicks do.
+
+#### 14.6 Collection metrics
+
+Track monthly: events collected, **unique after dedup**, % verified, %
+published. The 600–900 events a month since August are raw rows, including
+pending, rejected and duplicates, so they overstate coverage.
+
+#### 14.7 API documentation and data rights
+
+`/api/v1/events` (and `/neighborhoods`) already exists with rate limiting.
+Document its endpoints, fields, update frequency, limits and versioning.
+Before any data feed is offered outside FF, record what FF has the right to
+redistribute: our own curation (picks, notes, categories, vibe scores) is
+ours, but scraped descriptions and venue or promoter images are not. The
+`metadata.image_source` field is a start on that.
+
 ---
 
 ## P3 — Cleanup

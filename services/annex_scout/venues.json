@@ -15,7 +15,7 @@
   },
   {
     "name": "Revenge Of",
-    "url": "https://revengeof.com/pages/events",
+    "url": null,
     "neighborhood": "Glassell Park",
     "lat": 34.1164,
     "lng": -118.2361
@@ -183,7 +183,7 @@
   },
   {
     "name": "Book Show",
-    "url": "https://www.bookshowla.com",
+    "url": null,
     "neighborhood": "Highland Park",
     "lat": 34.1064,
     "lng": -118.1981
@@ -267,10 +267,10 @@
   },
   {
     "name": "The Bellwether",
-    "url": "https://thebellwetherla.com/shows/",
-    "neighborhood": "Koreatown",
-    "lat": 34.06241,
-    "lng": -118.29857
+    "url": "https://thebellwetherla.com/",
+    "neighborhood": "DTLA",
+    "lat": 34.0562378,
+    "lng": -118.2584445
   },
   {
     "name": "The Glass House",
@@ -278,13 +278,6 @@
     "neighborhood": "Pomona",
     "lat": 34.0575,
     "lng": -117.75146
-  },
-  {
-    "name": "Programme",
-    "url": "https://programmehq.com/",
-    "neighborhood": "Fullerton",
-    "lat": 33.87432,
-    "lng": -117.88745
   },
   {
     "name": "Catch One",
