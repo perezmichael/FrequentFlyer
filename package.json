@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "ts-node --transpile-only --project scripts/tsconfig.json scripts/seed.ts",
-    "seed:culver": "ts-node --transpile-only --project scripts/tsconfig.json scripts/culverHappyHours.ts"
+    "seed:culver": "ts-node --transpile-only --project scripts/tsconfig.json scripts/culverHappyHours.ts",
+    "reel:sample": "node scripts/reel/sample.mjs",
+    "reel:render": "node scripts/reel/render.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -16,6 +18,9 @@
     "@radix-ui/react-separator": "^1.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tabs": "^1.1.13",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/player": "4.0.548",
+    "@remotion/renderer": "4.0.548",
     "@supabase/supabase-js": "^2.89.0",
     "@types/leaflet": "^1.9.21",
     "@types/three": "^0.181.0",
@@ -34,6 +39,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-leaflet": "^4.2.1",
+    "remotion": "4.0.548",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.4.0",
     "three": "^0.181.2",
