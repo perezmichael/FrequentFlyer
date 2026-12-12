@@ -90,6 +90,7 @@ function recurringToEvent(re: RecurringEvent): Event {
         title: re.event_name,
         date: formatRecurringSchedule(re.day_of_week, re.start_time, re.end_time),
         location: `${re.venue_name}, ${re.neighborhood}`,
+        venueName: re.venue_name,
         description: re.description || re.category,
         lat: re.lat,
         lng: re.lng,
