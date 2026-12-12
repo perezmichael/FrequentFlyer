@@ -17,9 +17,9 @@
  *   ISM Brewing           ism.beer/events
  *   Long Beach Beer Lab   lbbeer.com (schedule is in its event images)
  *   The Wicked Wolf       Long Beach Board Gamers' listings on lbcvibe.com
- *   Brushstrokes + Bev.   brushstrokesandbevs.com/sign-up (paint nights; Mon–Sat
- *                         7–9pm, Sun 3–5pm per the site's listed hours, since
- *                         exact slots sit in Acuity)
+ *   Brushstrokes + Bev.   brushstrokesandbevs.com/sign-up (paint nights; start
+ *                         times read off each painting's flyer, which differ
+ *                         from the site's listed 7–9pm hours by venue)
  *   Pop!Art Studios       popartstudioslbc.com event pages
  *   Long Beach Run Club   Downtown Long Beach Alliance, Aug 2026
  *
@@ -88,8 +88,14 @@ const ev = (date, start, end, name, venue, extra) => ({ name, date, start, end, 
 // Brushstrokes + Beverages paint nights in Long Beach. Far Field (Lawndale) and
 // private bookings are skipped. bb-N matches the Nth item on their calendar.
 const BB_URL = slug => `https://www.brushstrokesandbevs.com/sign-up/${slug}`;
+// Start times as printed on each flyer: they go by venue, not by the site's hours.
+const PAINT_TIMES = {
+    [ATTIC]: ['19:00', '21:00'], [TM]: ['19:00', '21:00'], [HYATT]: ['19:00', '21:00'],
+    [HARE]: ['18:00', '20:00'], [DW]: ['18:00', '20:00'], [GAUCHO]: ['18:00', '20:00'],
+    [MODICA]: ['13:30', '15:30'],
+};
 const paint = (date, sunday, title, venue, slug, n, extra = {}) => ev(
-    date, sunday ? '15:00' : '19:00', sunday ? '17:00' : '21:00', `Paint Night: ${title}`, venue, {
+    date, ...PAINT_TIMES[venue], `Paint Night: ${title}`, venue, {
         vibe: 'Workshops & Classes', price: '$40', promoter: 'Brushstrokes + Beverages', age: '21+',
         flyer: `bb-${n}.${[7, 9, 15, 17, 19, 21, 27, 28].includes(n) ? 'jpg' : 'webp'}`, url: BB_URL(slug),
         description: `Step-by-step paint & sip: learn to paint “${title}” on a 16×20 canvas, all materials included, no experience needed. Hosted by Brushstrokes + Beverages, Long Beach's original paint & sip.`,
