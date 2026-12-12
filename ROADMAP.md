@@ -167,6 +167,12 @@ This is simultaneously the product expression of becoming a regular *and* the
 page that ranks for "village well culver city events". Feed it from the
 existing venue + events + recurring_events joins.
 
+**Built 2026-12-12** (`venue-pages` branch): `/venue/<name-slug>` with weekly
+nights folded by day, upcoming events, `Place` structured data, sitemap entries,
+and venue names linked from the event page and detail sheet. Slugs are derived
+from the venue name (no column), and a venue with nothing on returns 404, the
+same rule as neighborhood pages.
+
 ### 9. Analytics — and the case it makes to venues
 
 Goal: be able to tell Village Well or The Elysian how much traffic Frequent

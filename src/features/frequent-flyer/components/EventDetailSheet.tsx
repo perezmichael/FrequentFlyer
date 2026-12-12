@@ -8,6 +8,7 @@ import SmartImage from '@/components/SmartImage';
 import { capture } from '@/lib/analytics';
 import GeneratedFlyer from './GeneratedFlyer';
 import ShareButton from './ShareButton';
+import VenueLocation from './VenueLocation';
 import styles from './EventDetailSheet.module.css';
 
 interface EventDetailSheetProps {
@@ -191,7 +192,7 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                             <circle cx="12" cy="10" r="3" />
                         </svg>
                         <span>
-                            {event.location}
+                            <VenueLocation location={event.location} venueName={event.venueName} />
                             {/* The venue's own Instagram rides along in the venue
                                 row rather than taking a row of its own — it
                                 belongs to the venue, and an extra meta row was

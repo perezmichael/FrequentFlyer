@@ -10,6 +10,7 @@ import { hasRealImage } from '@/features/frequent-flyer/data/vibePlaceholders';
 import SmartImage from '@/components/SmartImage';
 import GeneratedFlyer from '@/features/frequent-flyer/components/GeneratedFlyer';
 import ShareButton from '@/features/frequent-flyer/components/ShareButton';
+import VenueLocation from '@/features/frequent-flyer/components/VenueLocation';
 import styles from './page.module.css';
 
 // Fetch live so a freshly-approved event is shareable immediately.
@@ -48,6 +49,11 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
             images,
         },
     };
+}
+
+/** Today's date (YYYY-MM-DD) in LA — event dates are LA-local. */
+function todayInLA(): string {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
 }
 
 export default async function EventPage({ params }: { params: { id: string } }) {
@@ -128,7 +134,15 @@ export default async function EventPage({ params }: { params: { id: string } }) 
                                 <circle cx="12" cy="10" r="3" />
                             </svg>
                             <span>
-                                {event.location}
+                                {/* Linked only while the event is upcoming:
+                                    a venue page exists while the room has
+                                    something on, and an old shared link to a
+                                    past show shouldn't lead to a 404. */}
+                                <VenueLocation
+                                    location={event.location}
+                                    venueName={event.venueName}
+                                    linked={event.date >= todayInLA()}
+                                />
                                 {/* Rides along in the venue row, same as the
                                     detail sheet. Plain anchor, not
                                     OutboundLink — see the note there. */}

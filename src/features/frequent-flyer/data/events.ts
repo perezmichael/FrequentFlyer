@@ -5,6 +5,9 @@ export interface Event {
     startTime?: string | null;
     endTime?: string | null;
     location: string;
+    /** The venue's name on its own, for linking to /venue/<slug>. Null when
+     *  the event has no venue on file. */
+    venueName?: string | null;
     description: string;
     /**
      * Venue coordinates. Null when the venue hasn't been geocoded — the map

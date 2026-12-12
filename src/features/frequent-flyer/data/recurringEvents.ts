@@ -9,6 +9,8 @@ export interface RecurringEvent {
     description: string | null;
     venue_name: string;
     neighborhood: string;
+    /** The venue's public Instagram handle, when one is on file. */
+    venueInstagram?: string | null;
     /** Null when the venue hasn't been geocoded — never faked to a default. */
     lat: number | null;
     lng: number | null;
