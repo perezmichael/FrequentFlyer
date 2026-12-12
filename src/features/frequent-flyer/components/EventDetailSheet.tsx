@@ -29,6 +29,15 @@ const DISMISS_DISTANCE = 110;
 const DISMISS_VELOCITY = 0.55; // px per ms
 
 export default function EventDetailSheet({ event, onClose }: EventDetailSheetProps) {
+    const mapsHref = event
+        ? mapsUrl({
+            name: event.venueName,
+            address: event.venueAddress,
+            neighborhood: event.neighborhood,
+            lat: event.lat,
+            lng: event.lng,
+        })
+        : null;
     // Drag-to-dismiss state for the mobile grab handle. The handle used to be
     // decorative, which read as broken — it advertises a gesture, so it has to
     // actually perform one.
@@ -189,12 +198,14 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                     <h2 className={`${styles.title} font-space-grotesk`}>{event.title}</h2>
 
                     <div className={`${styles.metaRow} font-space-mono`}>
-                        <MapPinLink
-                            href={mapsUrl({ name: event.venueName, address: event.venueAddress, neighborhood: event.neighborhood, lat: event.lat, lng: event.lng })}
-                            venueName={event.venueName}
-                            className={styles.metaIcon}
-                            linkClassName={styles.metaIconLink}
-                        />
+                        {/* Storefront: this row is the venue. The pin is on
+                            the address row below, where it means "map". */}
+                        <svg className={styles.metaIcon} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M3 9l1.5-5h15L21 9" />
+                            <path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9z" />
+                            <path d="M5 13v8h14v-8" />
+                            <path d="M10 21v-5h4v5" />
+                        </svg>
                         <span>
                             <VenueLocation location={event.location} venueName={event.venueName} />
                             {/* The venue's own Instagram rides along in the venue
@@ -235,6 +246,23 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                             )}
                         </span>
                     </div>
+
+                    {/* Address row, like a maps listing: the pin and the
+                        street address both open maps. Same layout as the
+                        event page. */}
+                    {mapsHref && (
+                        <div className={`${styles.metaRow} font-space-mono`}>
+                            <MapPinLink
+                                href={mapsHref}
+                                venueName={event.venueName}
+                                className={styles.metaIcon}
+                                linkClassName={styles.metaIconLink}
+                            />
+                            <a className={styles.metaAddress} href={mapsHref} target="_blank" rel="noopener noreferrer">
+                                {event.venueAddress || 'Open in maps'}
+                            </a>
+                        </div>
+                    )}
 
                     <div className={`${styles.metaRow} font-space-mono`}>
                         <svg className={styles.metaIcon} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

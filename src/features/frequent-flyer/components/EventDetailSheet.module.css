@@ -189,6 +189,21 @@
     color: var(--color-brand);
 }
 
+/* The street address on its own row, opening maps. Underlined so it reads
+   as a link; the pin beside it is too small to carry that alone. */
+.metaAddress {
+    text-decoration: underline;
+    text-decoration-color: rgba(26, 26, 26, 0.25);
+    text-underline-offset: 2px;
+    transition: color 0.15s ease;
+}
+
+.metaAddress:hover,
+.metaAddress:active {
+    color: var(--color-brand);
+    text-decoration-color: currentColor;
+}
+
 /* The venue's Instagram, inline at the end of the venue row. nowrap keeps the
    handle itself intact — it can move to a second line on a very long venue
    name, but it never breaks mid-handle. Reads as part of the row until you
