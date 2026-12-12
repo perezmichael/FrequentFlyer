@@ -153,7 +153,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
                                     something on, and an old shared link to a
                                     past show shouldn't lead to a 404. */}
                                 <VenueLocation
-                                    location={event.location}
+                                    location={event.venueName || event.location}
                                     venueName={event.venueName}
                                     linked={event.date >= todayInLA()}
                                 />
@@ -162,9 +162,9 @@ export default async function EventPage({ params }: { params: { id: string } }) 
                                     OutboundLink — see the note there. */}
                                 {event.venueInstagram && (
                                     <>
-                                        {' · '}
+                                        {' '}
                                         <a
-                                            className="whitespace-nowrap hover:text-brand active:text-brand transition-colors"
+                                            className="ml-1 whitespace-nowrap hover:text-brand active:text-brand transition-colors"
                                             href={`https://instagram.com/${event.venueInstagram.replace(/^@/, '')}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -211,7 +211,8 @@ export default async function EventPage({ params }: { params: { id: string } }) 
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
-                                    {event.venueAddress || 'Open in maps'}
+                                    {event.venueAddress
+                                    || (event.neighborhood && event.neighborhood !== 'Unknown' ? event.neighborhood : 'Open in maps')}
                                 </a>
                             </div>
                         )}

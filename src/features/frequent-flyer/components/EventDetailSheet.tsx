@@ -207,7 +207,7 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                             <path d="M10 21v-5h4v5" />
                         </svg>
                         <span>
-                            <VenueLocation location={event.location} venueName={event.venueName} />
+                            <VenueLocation location={event.venueName || event.location} venueName={event.venueName} />
                             {/* The venue's own Instagram rides along in the venue
                                 row rather than taking a row of its own — it
                                 belongs to the venue, and an extra meta row was
@@ -228,7 +228,7 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                                 what every past reading of it meant. */}
                             {event.venueInstagram && (
                                 <>
-                                    {' · '}
+                                    {' '}
                                     <a
                                         className={styles.metaHandle}
                                         href={`https://instagram.com/${event.venueInstagram.replace(/^@/, '')}`}
@@ -259,7 +259,8 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                                 linkClassName={styles.metaIconLink}
                             />
                             <a className={styles.metaAddress} href={mapsHref} target="_blank" rel="noopener noreferrer">
-                                {event.venueAddress || 'Open in maps'}
+                                {event.venueAddress
+                                    || (event.neighborhood && event.neighborhood !== 'Unknown' ? event.neighborhood : 'Open in maps')}
                             </a>
                         </div>
                     )}
