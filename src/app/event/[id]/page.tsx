@@ -10,6 +10,8 @@ import { hasRealImage } from '@/features/frequent-flyer/data/vibePlaceholders';
 import SmartImage from '@/components/SmartImage';
 import GeneratedFlyer from '@/features/frequent-flyer/components/GeneratedFlyer';
 import ShareButton from '@/features/frequent-flyer/components/ShareButton';
+import MapPinLink from '@/features/frequent-flyer/components/MapPinLink';
+import { mapsUrl } from '@/lib/maps';
 import VenueLocation from '@/features/frequent-flyer/components/VenueLocation';
 import styles from './page.module.css';
 
@@ -129,10 +131,12 @@ export default async function EventPage({ params }: { params: { id: string } }) 
 
                     <div className="space-y-2 font-space-mono text-[13px] text-black/75 tracking-[-0.2px]">
                         <div className="flex items-start gap-2">
-                            <svg className="flex-shrink-0 mt-[1px] text-black/50" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                                <circle cx="12" cy="10" r="3" />
-                            </svg>
+                            <MapPinLink
+                                href={mapsUrl({ name: event.venueName, address: event.venueAddress, lat: event.lat, lng: event.lng })}
+                                venueName={event.venueName}
+                                className="flex-shrink-0 mt-[1px] text-black/50"
+                                linkClassName="hover:text-brand active:text-brand transition-colors"
+                            />
                             <span>
                                 {/* Linked only while the event is upcoming:
                                     a venue page exists while the room has

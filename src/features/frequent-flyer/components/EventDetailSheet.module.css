@@ -179,6 +179,16 @@
     color: rgba(26, 26, 26, 0.5);
 }
 
+/* The pin when it opens maps. */
+.metaIconLink {
+    transition: color 0.15s ease;
+}
+
+.metaIconLink:hover,
+.metaIconLink:active {
+    color: var(--color-brand);
+}
+
 /* The venue's Instagram, inline at the end of the venue row. nowrap keeps the
    handle itself intact — it can move to a second line on a very long venue
    name, but it never breaks mid-handle. Reads as part of the row until you

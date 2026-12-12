@@ -28,6 +28,9 @@ function toEvent(e: any): Event {
         // The venue's own name, unjoined from the neighborhood, so a listing
         // can link to /venue/<slug> without parsing `location` apart.
         venueName: e.venues?.name || undefined,
+        // Street address where the venue has one: schema.org PostalAddress
+        // and the pin's "open in maps" link.
+        venueAddress: e.venues?.address || null,
         // metadata.description is the public listing copy. metadata.justification
         // is the scout's INTERNAL vibe-score rationale — it used to be shown here,
         // which is why descriptions read as AI commentary about the event rather
@@ -111,6 +114,7 @@ export async function getEvents(): Promise<Event[]> {
       venues (
         name,
         neighborhood,
+        address,
         lat,
         lng,
         url,
@@ -177,7 +181,7 @@ export async function getEventById(id: string): Promise<Event | null> {
         .filter(Boolean);
 
     const e: any = data;
-    return { performers, venueAddress: e.venues?.address || null, ...toEvent(e) };
+    return { performers, ...toEvent(e) };
 }
 
 export async function getVenues() {

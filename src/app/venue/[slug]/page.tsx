@@ -12,10 +12,12 @@ import {
 import { hasRealImage } from '@/features/frequent-flyer/data/vibePlaceholders';
 import { neighborhoodSlug } from '@/lib/neighborhoods';
 import { withReferral } from '@/lib/outbound';
+import { mapsUrl } from '@/lib/maps';
 import { venueJsonLd } from '@/lib/schema';
 import { SITE_NAME } from '@/lib/site';
 import SmartImage from '@/components/SmartImage';
 import ShareButton from '@/features/frequent-flyer/components/ShareButton';
+import MapPinLink from '@/features/frequent-flyer/components/MapPinLink';
 // Same two pill buttons as the event page, so a venue and an event share one
 // visual language for "go to their site" and "send this to someone".
 import buttons from '../../event/[id]/page.module.css';
@@ -256,6 +258,7 @@ export default async function VenuePage({ params }: Params) {
     const hood = venue.neighborhood && venue.neighborhood !== 'Unknown' ? venue.neighborhood : null;
     const showPhoto = hasRealImage(venue.image);
     const handle = venue.instagram?.replace(/^@/, '') || null;
+    const mapsHref = mapsUrl(venue);
 
     const jsonLd = venueJsonLd(
         {
@@ -317,15 +320,26 @@ export default async function VenuePage({ params }: Params) {
                         </p>
                     )}
 
-                    {(venue.address || handle) && (
+                    {(mapsHref || handle) && (
                         <div className="mt-4 space-y-2 font-space-mono text-[13px] text-black/75 tracking-[-0.2px]">
-                            {venue.address && (
+                            {mapsHref && (
                                 <div className="flex items-start gap-2">
-                                    <svg className="flex-shrink-0 mt-[1px] text-black/50" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                                        <circle cx="12" cy="10" r="3" />
-                                    </svg>
-                                    <span>{venue.address}</span>
+                                    <MapPinLink
+                                        href={mapsHref}
+                                        venueName={venue.name}
+                                        className="flex-shrink-0 mt-[1px] text-black/50"
+                                        linkClassName="hover:text-brand active:text-brand transition-colors"
+                                    />
+                                    {/* The address opens maps too: it's the bigger target. With
+                                        no address on file, the venue's map position stands in. */}
+                                    <a
+                                        className="hover:text-brand active:text-brand transition-colors"
+                                        href={mapsHref}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        {venue.address || 'Open in maps'}
+                                    </a>
                                 </div>
                             )}
                             {handle && (

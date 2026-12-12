@@ -8,6 +8,8 @@ import SmartImage from '@/components/SmartImage';
 import { capture } from '@/lib/analytics';
 import GeneratedFlyer from './GeneratedFlyer';
 import ShareButton from './ShareButton';
+import MapPinLink from './MapPinLink';
+import { mapsUrl } from '@/lib/maps';
 import VenueLocation from './VenueLocation';
 import styles from './EventDetailSheet.module.css';
 
@@ -187,10 +189,12 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                     <h2 className={`${styles.title} font-space-grotesk`}>{event.title}</h2>
 
                     <div className={`${styles.metaRow} font-space-mono`}>
-                        <svg className={styles.metaIcon} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                        </svg>
+                        <MapPinLink
+                            href={mapsUrl({ name: event.venueName, address: event.venueAddress, lat: event.lat, lng: event.lng })}
+                            venueName={event.venueName}
+                            className={styles.metaIcon}
+                            linkClassName={styles.metaIconLink}
+                        />
                         <span>
                             <VenueLocation location={event.location} venueName={event.venueName} />
                             {/* The venue's own Instagram rides along in the venue
