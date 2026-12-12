@@ -20,13 +20,13 @@ export default function PrivacyPage() {
         <LegalPage
             eyebrow="legal"
             title="Privacy policy"
-            updated="18 September 2026"
+            updated="12 December 2026"
             intro="Frequent Flyer is a small, independently run events site for Los Angeles. There are no visitor accounts and nothing here is sold. This page says exactly what is collected and why."
         >
             <h2 className={legalH2}>The short version</h2>
             <p className={legalP}>
-                You can browse the entire site without giving us anything. We do not ask
-                you to sign up, we do not sell or share data with advertisers, and we do
+                You can browse the entire site without giving us anything. Signing up for
+                the newsletter is optional, we do not sell or share data with advertisers, and we do
                 not build advertising profiles. What we do collect is analytics about how
                 the site is used, so we can tell whether anyone is finding it useful.
             </p>
@@ -71,6 +71,19 @@ export default function PrivacyPage() {
                 If you give us a contact address as part of a submission or a venue claim,
                 we use it to reply to you about that submission. We do not add it to a
                 mailing list.
+            </p>
+
+            <h2 className={legalH2}>The newsletter</h2>
+            <p className={legalP}>
+                If you sign up for the newsletter, we store your email address, when you
+                signed up, the page you signed up from and the site that referred you (for
+                example Instagram), plus the consent wording you agreed to. We use the
+                address only to send occasional emails about Los Angeles events and
+                Frequent Flyer. We never sell or share it, apart from the email service
+                that sends the newsletter on our behalf. Every email has an unsubscribe
+                link, or you can email{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`} className={legalLink}>{CONTACT_EMAIL}</a> and
+                we will remove you.
             </p>
 
             <h2 className={legalH2}>Automated processing</h2>
@@ -140,7 +153,8 @@ export default function PrivacyPage() {
                 Analytics data is retained by our providers on their standard schedules.
                 Event listings are removed from the live feed once the event has passed.
                 Outbound-click counts are kept indefinitely, since they contain nothing
-                identifying.
+                identifying. Newsletter addresses are kept until you unsubscribe or ask
+                us to delete them.
             </p>
 
             <h2 className={legalH2}>Changes</h2>
