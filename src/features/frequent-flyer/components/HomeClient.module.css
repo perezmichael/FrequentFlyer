@@ -78,7 +78,7 @@
     width: 100%;
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    /* Flat against the page — no elevation shadow. */
 }
 
 .noResults {
@@ -135,11 +135,10 @@
         margin-bottom: 0;
     }
 
-    /* Square, shadowless and edge-to-edge on mobile — the rounded card
-       treatment is a desktop thing. */
+    /* Square and edge-to-edge on mobile — the rounded corners are a
+       desktop thing. */
     .mapWrapper {
         border-radius: 0;
-        box-shadow: none;
     }
 
     .tabBar {
