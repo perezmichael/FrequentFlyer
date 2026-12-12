@@ -61,7 +61,7 @@ function groupNights(nights: RecurringEvent[]): NightGroup[] {
             n.event_name.toLowerCase().trim(),
             n.start_time || '',
             n.end_time || '',
-            n.recurrence || 'weekly',
+            recurrenceKind(n.recurrence),
         ].join('|');
         const g = groups.get(key);
         if (g) {
@@ -83,15 +83,37 @@ function groupNights(nights: RecurringEvent[]): NightGroup[] {
 }
 
 /**
- * "Every Tuesday", "Mon, Wed, Fri", "First Friday of the month".
+ * The recurrence column as stored: "weekly" and "Weekly" both occur, and an
+ * empty value means weekly. Lowercased so the two spellings fold together.
+ */
+function recurrenceKind(recurrence: string | null | undefined): string {
+    return (recurrence || 'weekly').trim().toLowerCase() || 'weekly';
+}
+
+/**
+ * "Every Tuesday", "Mon, Wed, Fri", "One Friday a month".
  *
  * The recurrence column already distinguishes biweekly and monthly nights;
  * printing them all as "Every Friday" would send someone on a week it isn't on.
  */
 function scheduleLabel(days: number[], recurrence: string | null | undefined): string {
+    recurrence = recurrenceKind(recurrence);
     if (days.length > 1) {
-        if (days.length === 7) return 'Every night';
-        return days.map(d => DAY_NAMES_SHORT[d]).join(', ');
+        const list = days.map(d => DAY_NAMES_SHORT[d]).join(', ');
+        // A folded group shares one recurrence, so a biweekly or monthly
+        // night on two days must still say so rather than read as weekly.
+        switch (recurrence) {
+            case 'biweekly':
+                return `Every other ${list}`;
+            case 'monthly_first':
+                return `First ${list} of the month`;
+            case 'monthly_last':
+                return `Last ${list} of the month`;
+            case 'monthly':
+                return `Monthly: ${list}`;
+            default:
+                return days.length === 7 ? 'Every night' : list;
+        }
     }
     const day = DAY_NAMES[days[0]];
     switch (recurrence) {
@@ -101,6 +123,10 @@ function scheduleLabel(days: number[], recurrence: string | null | undefined): s
             return `First ${day} of the month`;
         case 'monthly_last':
             return `Last ${day} of the month`;
+        case 'monthly':
+            // The table doesn't say which week of the month, so say only
+            // what it does know rather than guess "first".
+            return `One ${day} a month`;
         default:
             return `Every ${day}`;
     }
@@ -114,7 +140,7 @@ function nightsTeaser(groups: NightGroup[]): string {
             const when = scheduleLabel(g.days, g.first.recurrence);
             // "Happy Hour on Mon, Tue, Wed" reads; "Happy Hour Mon, Tue, Wed"
             // doesn't. Everything else is a phrase that lowercases cleanly.
-            if (g.days.length > 1 && g.days.length < 7) return `${g.first.event_name} on ${when}`;
+            if (/^[A-Z][a-z]{2}(, [A-Z][a-z]{2})+$/.test(when)) return `${g.first.event_name} on ${when}`;
             return `${g.first.event_name} ${when.charAt(0).toLowerCase()}${when.slice(1)}`;
         })
         .join(', ');
@@ -275,8 +301,13 @@ export default async function VenuePage({ params }: Params) {
         upcoming,
     );
 
+    // "Every week" only when it's true; a monthly or every-other-week night
+    // makes the set "regular" instead.
+    const allWeekly = groups.every(g => recurrenceKind(g.first.recurrence) === 'weekly');
     const counts = [
-        groups.length ? `${groups.length} weekly ${groups.length === 1 ? 'night' : 'nights'}` : null,
+        groups.length
+            ? `${groups.length} ${allWeekly ? 'weekly' : 'regular'} ${groups.length === 1 ? 'night' : 'nights'}`
+            : null,
         upcoming.length ? `${upcoming.length} upcoming ${upcoming.length === 1 ? 'event' : 'events'}` : null,
     ].filter(Boolean).join(' · ');
 
@@ -364,7 +395,7 @@ export default async function VenuePage({ params }: Params) {
 
                     {groups.length > 0 && (
                         <section className="mt-10" aria-labelledby="weekly-nights">
-                            <h2 id="weekly-nights" className={sectionLabel}>Every week</h2>
+                            <h2 id="weekly-nights" className={sectionLabel}>{allWeekly ? 'Every week' : 'Regular nights'}</h2>
                             <ul>
                                 {groups.map(g => <NightRow key={g.key} group={g} />)}
                             </ul>
@@ -379,7 +410,7 @@ export default async function VenuePage({ params }: Params) {
                             </ul>
                         ) : (
                             <p className="py-4 text-[14px] leading-relaxed text-black/65">
-                                Nothing dated on the calendar right now. The weekly nights above still run.
+                                Nothing dated on the calendar right now. The {allWeekly ? 'weekly' : 'regular'} nights above still run.
                             </p>
                         )}
                     </section>

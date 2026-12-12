@@ -418,6 +418,7 @@ const EVENT_SELECT = `
       venues (
         name,
         neighborhood,
+        address,
         lat,
         lng,
         url,
