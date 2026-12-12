@@ -138,12 +138,15 @@ export default async function EventPage({ params }: { params: { id: string } }) 
 
                     <div className="space-y-2 font-space-mono text-[13px] text-black/75 tracking-[-0.2px]">
                         <div className="flex items-start gap-2">
-                            <MapPinLink
-                                href={mapsHref}
-                                venueName={event.venueName}
-                                className="flex-shrink-0 mt-[1px] text-black/50"
-                                linkClassName="hover:text-brand active:text-brand transition-colors"
-                            />
+                            {/* Storefront: this row is the venue itself.
+                                The pin lives on the address row below, where
+                                it means "map". */}
+                            <svg className="flex-shrink-0 mt-[1px] text-black/50" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M3 9l1.5-5h15L21 9" />
+                                <path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9z" />
+                                <path d="M5 13v8h14v-8" />
+                                <path d="M10 21v-5h4v5" />
+                            </svg>
                             <span>
                                 {/* Linked only while the event is upcoming:
                                     a venue page exists while the room has
@@ -188,15 +191,22 @@ export default async function EventPage({ params }: { params: { id: string } }) 
                                 )}
                             </span>
                         </div>
-                        {/* The street address on a line of its own, under
-                            the venue name, opening maps: the name goes to the
-                            venue page, the address goes to the map. With no
-                            address on file it says so plainly and the link
-                            searches the venue by name instead. */}
+                        {/* Venue row, then an address row, like a maps
+                            listing: the name goes to the venue page, the pin
+                            and the address go to the map. The address is the
+                            real target; the pin alone was too small to read
+                            as tappable. With no address on file the row says
+                            "Open in maps" and the link searches by name. */}
                         {mapsHref && (
-                            <div className="pl-[23px] -mt-1">
+                            <div className="flex items-start gap-2">
+                                <MapPinLink
+                                    href={mapsHref}
+                                    venueName={event.venueName}
+                                    className="flex-shrink-0 mt-[1px] text-black/50"
+                                    linkClassName="hover:text-brand active:text-brand transition-colors"
+                                />
                                 <a
-                                    className="text-black/60 underline decoration-black/25 underline-offset-2 hover:text-brand hover:decoration-current active:text-brand transition-colors"
+                                    className="underline decoration-black/25 underline-offset-2 hover:text-brand hover:decoration-current active:text-brand transition-colors"
                                     href={mapsHref}
                                     target="_blank"
                                     rel="noopener noreferrer"
