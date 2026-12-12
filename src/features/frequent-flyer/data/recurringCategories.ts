@@ -11,6 +11,7 @@ export const RECURRING_CATEGORIES: Record<string, string> = {
     'Vinyl Night':    '💿 Vinyl Night',
     'Industry Night': '🍻 Industry Night',
     'Dance Night':    '💃 Dance Night',
+    'Run Club':       '🏃 Run Club',
 };
 
 export const RECURRING_CATEGORY_KEYS = Object.keys(RECURRING_CATEGORIES);
