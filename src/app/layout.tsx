@@ -5,6 +5,7 @@ import "./globals.css";
 import NavbarWrapper from "@/components/NavbarWrapper";
 import FooterWrapper from "@/components/FooterWrapper";
 import PostHogProvider from "@/components/PostHogProvider";
+import NewsletterPrompt from "@/features/frequent-flyer/components/NewsletterPrompt";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL, SITE_NAME, SITE_TAGLINE, IS_INDEXABLE } from "@/lib/site";
 
@@ -97,6 +98,7 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <FooterWrapper />
           </Suspense>
+          <NewsletterPrompt />
         </PostHogProvider>
         {/* Page views and referrers, so a post's effect is measurable.
             Cookieless, so no consent banner is required.

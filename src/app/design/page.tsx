@@ -17,6 +17,8 @@ import {
     filterPillBase,
     filterPillActive,
     filterPillInactive,
+    inputPill,
+    solidPill,
 } from '@/features/frequent-flyer/design/patterns';
 
 export const metadata: Metadata = {
@@ -242,6 +244,11 @@ export default function DesignPage() {
                             <span className={filterPill(true)}>Friday</span>
                             <span className={filterPill(false)}>Saturday</span>
                             <span className={filterPill(false)}>Echo Park</span>
+                        </Demo>
+
+                        <Demo code="inputPill + solidPill — the newsletter form">
+                            <input className={`${inputPill} max-w-[260px]`} placeholder="you@email.com" readOnly />
+                            <span className={solidPill}>Sign up</span>
                         </Demo>
 
                         <Demo code="filterPillBase + filterPillActive / filterPillInactive">

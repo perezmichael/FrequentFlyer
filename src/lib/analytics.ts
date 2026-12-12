@@ -61,7 +61,13 @@ export type AnalyticsEvent =
      * half the interface, is opened at all on the 70% of sessions that are
      * phones.
      */
-    | 'filter_used';
+    | 'filter_used'
+    /** The newsletter popup appeared, was closed (with `how`), or got a
+     *  signup. shown → subscribed is the conversion rate; if dismissals with
+     *  how='backdrop' dominate, people are closing it reflexively. */
+    | 'newsletter_shown'
+    | 'newsletter_dismissed'
+    | 'newsletter_subscribed';
 
 export function capture(event: AnalyticsEvent, props?: Record<string, unknown>): void {
     if (!analyticsEnabled || typeof window === 'undefined') return;

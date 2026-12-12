@@ -37,3 +37,15 @@ export const filterPillInactive = 'bg-transparent text-black border-black/30 hov
 export function filterPill(active: boolean): string {
     return `${filterPillBase} ${active ? filterPillActive : filterPillInactive}`;
 }
+
+/** Text input as a pill (newsletter email field). 16px so iOS Safari doesn't
+ *  zoom the page on focus; mono but not uppercase, since people type into it.
+ *  The `!` overrides beat the global :focus-visible rule (unlayered, so it
+ *  wins over utilities), which would otherwise square the pill off on focus. */
+export const inputPill =
+    'font-space-mono text-[16px] tracking-[-0.44px] text-ink placeholder:text-black/40 bg-transparent border border-black/40 !rounded-full px-5 py-2.5 !outline-none focus:border-black focus-visible:ring-2 focus-visible:ring-brand/40 transition-colors duration-150 w-full min-w-0';
+
+/** Solid primary submit pill: the filled counterpart to createPill, for the
+ *  one action a form exists to take. */
+export const solidPill =
+    'font-space-mono leading-none text-[15px] tracking-[-0.64px] uppercase bg-ink text-cream border border-ink rounded-full px-5 py-2.5 hover:bg-transparent hover:text-ink transition-[color,background-color,transform] duration-150 active:scale-95 whitespace-nowrap disabled:opacity-50 disabled:pointer-events-none';
