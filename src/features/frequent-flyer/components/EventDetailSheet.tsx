@@ -230,7 +230,7 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                                 <>
                                     {' '}
                                     <a
-                                        className={styles.metaHandle}
+                                        className={`group ${styles.metaHandle}`}
                                         href={`https://instagram.com/${event.venueInstagram.replace(/^@/, '')}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -240,7 +240,7 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
                                             <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                                             <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
                                         </svg>
-                                        {event.venueInstagram}
+                                        <span className="underline decoration-black/25 underline-offset-2 group-hover:decoration-current group-active:decoration-current">{event.venueInstagram}</span>
                                     </a>
                                 </>
                             )}

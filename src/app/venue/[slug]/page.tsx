@@ -364,7 +364,7 @@ export default async function VenuePage({ params }: Params) {
                                     {/* The address opens maps too: it's the bigger target. With
                                         no address on file, the venue's map position stands in. */}
                                     <a
-                                        className="hover:text-brand active:text-brand transition-colors"
+                                        className="underline decoration-black/25 underline-offset-2 hover:decoration-current active:decoration-current hover:text-brand active:text-brand transition-colors"
                                         href={mapsHref}
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -381,7 +381,7 @@ export default async function VenuePage({ params }: Params) {
                                         <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
                                     </svg>
                                     <a
-                                        className="hover:text-brand active:text-brand transition-colors"
+                                        className="underline decoration-black/25 underline-offset-2 hover:decoration-current active:decoration-current hover:text-brand active:text-brand transition-colors"
                                         href={`https://instagram.com/${handle}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
