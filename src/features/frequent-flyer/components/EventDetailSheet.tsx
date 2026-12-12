@@ -190,7 +190,7 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
 
                     <div className={`${styles.metaRow} font-space-mono`}>
                         <MapPinLink
-                            href={mapsUrl({ name: event.venueName, address: event.venueAddress, lat: event.lat, lng: event.lng })}
+                            href={mapsUrl({ name: event.venueName, address: event.venueAddress, neighborhood: event.neighborhood, lat: event.lat, lng: event.lng })}
                             venueName={event.venueName}
                             className={styles.metaIcon}
                             linkClassName={styles.metaIconLink}
