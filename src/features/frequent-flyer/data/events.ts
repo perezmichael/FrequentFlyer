@@ -5,9 +5,10 @@ export interface Event {
     startTime?: string | null;
     endTime?: string | null;
     location: string;
-    /** The venue's name on its own, for linking to /venue/<slug>. Null when
-     *  the event has no venue on file. */
-    venueName?: string | null;
+    /** The venue's name on its own, for linking to /venue/<slug>. Absent when
+     *  the event has no venue on file. Same field, same type, as the admin
+     *  list's AdminEvent, which already carried it. */
+    venueName?: string;
     description: string;
     /**
      * Venue coordinates. Null when the venue hasn't been geocoded — the map

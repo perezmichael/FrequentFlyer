@@ -27,7 +27,7 @@ function toEvent(e: any): Event {
         location: `${e.venues?.name || 'Unknown'}, ${e.venues?.neighborhood || 'LA'}`,
         // The venue's own name, unjoined from the neighborhood, so a listing
         // can link to /venue/<slug> without parsing `location` apart.
-        venueName: e.venues?.name || null,
+        venueName: e.venues?.name || undefined,
         // metadata.description is the public listing copy. metadata.justification
         // is the scout's INTERNAL vibe-score rationale — it used to be shown here,
         // which is why descriptions read as AI commentary about the event rather
