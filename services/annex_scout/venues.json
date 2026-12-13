@@ -53,7 +53,8 @@
     "url": "https://regentdtla.com/events/",
     "neighborhood": "DTLA",
     "lat": 34.0475,
-    "lng": -118.2486
+    "lng": -118.2486,
+    "evening_times": true
   },
   {
     "name": "The Goldfish",
