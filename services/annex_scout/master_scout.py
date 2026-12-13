@@ -1266,6 +1266,11 @@ def run_master_scout():
             if v.get('lat') is not None and v.get('lng') is not None:
                 venue_payload["lat"] = v['lat']
                 venue_payload["lng"] = v['lng']
+            # Street address, same rule: from venues.json when it has one,
+            # never a blank that would wipe a hand-entered address. The site
+            # shows it under the venue name and uses it for the maps link.
+            if (v.get('address') or '').strip():
+                venue_payload["address"] = v['address'].strip()
 
             venue_row = supabase.table("venues").upsert(
                 venue_payload, on_conflict="name"

@@ -297,12 +297,17 @@ def run_eventbrite_scout():
         try:
             # Upsert venue
             venue_url = venue_data.get("resource_uri", "") if venue_data else ""
+            eb_address = ((venue_data or {}).get("address") or {}).get("localized_address_display", "") or ""
+            eb_address = eb_address.strip()
             venue_id = supabase.table("venues").upsert({
                 "name": venue_name,
                 "neighborhood": neighborhood,
                 "url": eb_event.get("url", venue_url),
                 "lat": lat,
                 "lng": lng,
+                # Eventbrite's one-line street address, when it has one. Left
+                # out when empty so it never blanks an existing address.
+                **({"address": eb_address} if eb_address else {}),
             }, on_conflict="name").execute().data[0]["id"]
 
             # Upsert talent (use event name as talent for Eventbrite events)

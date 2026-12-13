@@ -126,9 +126,14 @@ def run_recurring_scout():
                 continue
 
             # Upsert venue
-            venue_id = supabase.table("venues").upsert({
-                "name": v['name'], "neighborhood": v['neighborhood'], "url": v['url']
-            }, on_conflict="name").execute().data[0]['id']
+            venue_payload = {"name": v['name'], "neighborhood": v['neighborhood'], "url": v['url']}
+            # Street address from venues.json when known; omitted otherwise so
+            # an upsert never blanks one entered by hand.
+            if (v.get('address') or '').strip():
+                venue_payload["address"] = v['address'].strip()
+            venue_id = supabase.table("venues").upsert(
+                venue_payload, on_conflict="name"
+            ).execute().data[0]['id']
 
             for event in events:
                 try:
