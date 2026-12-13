@@ -191,3 +191,71 @@ export function homepageJsonLd(events: Event[], limit = 40): Record<string, unkn
         })),
     };
 }
+
+type VenueSchemaInput = {
+    name: string;
+    path: string;
+    neighborhood?: string | null;
+    address?: string | null;
+    lat?: number | null;
+    lng?: number | null;
+    url?: string | null;
+    image?: string | null;
+    instagram?: string | null;
+};
+
+/**
+ * A venue page as a schema.org Place carrying its upcoming events.
+ *
+ * Place rather than a guessed subtype (BarOrPub, MusicVenue, NightClub): the
+ * venues table doesn't record what kind of room it is, and naming the wrong
+ * one states something false. Same reasoning as PerformingGroup above.
+ *
+ * Standing nights are deliberately left out. A schema.org Event with an
+ * eventSchedule and no startDate is valid vocabulary, but Google's validator
+ * flags it as an error, and a page full of red in Search Console reads as
+ * broken even when it isn't. The one-off events carry real dates and are the
+ * ones eligible for event results.
+ */
+export function venueJsonLd(
+    venue: VenueSchemaInput,
+    events: Event[],
+    limit = 30,
+): Record<string, unknown> {
+    const sameAs = [
+        venue.url || null,
+        venue.instagram ? `https://www.instagram.com/${venue.instagram.replace(/^@/, '')}/` : null,
+    ].filter(Boolean);
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'Place',
+        name: venue.name,
+        url: absoluteUrl(venue.path),
+        address: {
+            '@type': 'PostalAddress',
+            ...(venue.address ? { streetAddress: venue.address } : {}),
+            addressLocality: venue.neighborhood || 'Los Angeles',
+            addressRegion: 'CA',
+            addressCountry: 'US',
+        },
+        ...(Number.isFinite(venue.lat) && Number.isFinite(venue.lng)
+            ? { geo: { '@type': 'GeoCoordinates', latitude: venue.lat, longitude: venue.lng } }
+            : {}),
+        ...(venue.image ? { image: [venue.image] } : {}),
+        ...(sameAs.length ? { sameAs } : {}),
+        // The detail-page builder, so an event reads the same here as on its
+        // own page. Its `location` is the venue again, which is redundant
+        // inside a Place but is what makes each Event valid on its own.
+        ...(events.length
+            ? {
+                event: events.slice(0, limit).map(e =>
+                    eventJsonLd(e, {
+                        streetAddress: venue.address,
+                        hasImage: Boolean(e.imageIsFlyer),
+                    }),
+                ),
+            }
+            : {}),
+    };
+}

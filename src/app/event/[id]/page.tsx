@@ -10,6 +10,9 @@ import { hasRealImage } from '@/features/frequent-flyer/data/vibePlaceholders';
 import SmartImage from '@/components/SmartImage';
 import GeneratedFlyer from '@/features/frequent-flyer/components/GeneratedFlyer';
 import ShareButton from '@/features/frequent-flyer/components/ShareButton';
+import MapPinLink from '@/features/frequent-flyer/components/MapPinLink';
+import { mapsUrl } from '@/lib/maps';
+import VenueLocation from '@/features/frequent-flyer/components/VenueLocation';
 import styles from './page.module.css';
 
 // Fetch live so a freshly-approved event is shareable immediately.
@@ -50,10 +53,22 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     };
 }
 
+/** Today's date (YYYY-MM-DD) in LA — event dates are LA-local. */
+function todayInLA(): string {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
+}
+
 export default async function EventPage({ params }: { params: { id: string } }) {
     const event = await getEventById(params.id);
     if (!event) notFound();
 
+    const mapsHref = mapsUrl({
+        name: event.venueName,
+        address: event.venueAddress,
+        neighborhood: event.neighborhood,
+        lat: event.lat,
+        lng: event.lng,
+    });
     const showImage = hasRealImage(event.image);
     const when = formatEventDateTime(event.date, event.startTime, event.endTime);
     const hasDescription = event.description && event.description !== 'No description available';
@@ -123,20 +138,33 @@ export default async function EventPage({ params }: { params: { id: string } }) 
 
                     <div className="space-y-2 font-space-mono text-[13px] text-black/75 tracking-[-0.2px]">
                         <div className="flex items-start gap-2">
-                            <svg className="flex-shrink-0 mt-[1px] text-black/50" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                                <circle cx="12" cy="10" r="3" />
+                            {/* Storefront: this row is the venue itself.
+                                The pin lives on the address row below, where
+                                it means "map". */}
+                            <svg className="flex-shrink-0 mt-[1px] text-black/50" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M3 9l1.5-5h15L21 9" />
+                                <path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9z" />
+                                <path d="M5 13v8h14v-8" />
+                                <path d="M10 21v-5h4v5" />
                             </svg>
                             <span>
-                                {event.location}
+                                {/* Linked only while the event is upcoming:
+                                    a venue page exists while the room has
+                                    something on, and an old shared link to a
+                                    past show shouldn't lead to a 404. */}
+                                <VenueLocation
+                                    location={event.venueName || event.location}
+                                    venueName={event.venueName}
+                                    linked={event.date >= todayInLA()}
+                                />
                                 {/* Rides along in the venue row, same as the
                                     detail sheet. Plain anchor, not
                                     OutboundLink — see the note there. */}
                                 {event.venueInstagram && (
                                     <>
-                                        {' · '}
+                                        {' '}
                                         <a
-                                            className="whitespace-nowrap hover:text-brand active:text-brand transition-colors"
+                                            className="group ml-1 whitespace-nowrap hover:text-brand active:text-brand transition-colors"
                                             href={`https://instagram.com/${event.venueInstagram.replace(/^@/, '')}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -157,12 +185,37 @@ export default async function EventPage({ params }: { params: { id: string } }) 
                                                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                                                 <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
                                             </svg>
-                                            {event.venueInstagram}
+                                            <span className="underline decoration-black/25 underline-offset-2 group-hover:decoration-current group-active:decoration-current">{event.venueInstagram}</span>
                                         </a>
                                     </>
                                 )}
                             </span>
                         </div>
+                        {/* Venue row, then an address row, like a maps
+                            listing: the name goes to the venue page, the pin
+                            and the address go to the map. The address is the
+                            real target; the pin alone was too small to read
+                            as tappable. With no address on file the row says
+                            "Open in maps" and the link searches by name. */}
+                        {mapsHref && (
+                            <div className="flex items-start gap-2">
+                                <MapPinLink
+                                    href={mapsHref}
+                                    venueName={event.venueName}
+                                    className="flex-shrink-0 mt-[1px] text-black/50"
+                                    linkClassName="hover:text-brand active:text-brand transition-colors"
+                                />
+                                <a
+                                    className="underline decoration-black/25 underline-offset-2 hover:text-brand hover:decoration-current active:text-brand transition-colors"
+                                    href={mapsHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {event.venueAddress
+                                    || (event.neighborhood && event.neighborhood !== 'Unknown' ? event.neighborhood : 'Open in maps')}
+                                </a>
+                            </div>
+                        )}
                         <div className="flex items-start gap-2">
                             <svg className="flex-shrink-0 mt-[1px] text-black/50" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />

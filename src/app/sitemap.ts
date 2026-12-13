@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getEvents, getGuides, getNeighborhoods, getCollections } from '@/lib/queries';
+import { getEvents, getGuides, getNeighborhoods, getCollections, getVenueSummaries } from '@/lib/queries';
 import { absoluteUrl } from '@/lib/site';
 import { neighborhoodSlug } from '@/lib/neighborhoods';
 
@@ -34,9 +34,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     let guides: Awaited<ReturnType<typeof getGuides>> = [];
     let neighborhoods: Awaited<ReturnType<typeof getNeighborhoods>> = [];
     let collections: Awaited<ReturnType<typeof getCollections>> = [];
+    let venues: Awaited<ReturnType<typeof getVenueSummaries>> = [];
     try {
-        [events, guides, neighborhoods, collections] = await Promise.all([
-            getEvents(), getGuides(), getNeighborhoods(), getCollections(),
+        [events, guides, neighborhoods, collections, venues] = await Promise.all([
+            getEvents(), getGuides(), getNeighborhoods(), getCollections(), getVenueSummaries(),
         ]);
     } catch (err) {
         console.error('sitemap: falling back to static routes only —', err);
@@ -51,6 +52,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: now,
         changeFrequency: 'daily',
         priority: 0.9,
+    }));
+
+    // Durable like neighborhoods — "<venue> events" is searched every week —
+    // but narrower, so a notch below them. Only venues with something on are
+    // listed, matching the page's own 404 rule.
+    const venueRoutes: MetadataRoute.Sitemap = venues.map(v => ({
+        url: absoluteUrl(`/venue/${v.slug}`),
+        lastModified: now,
+        changeFrequency: 'daily',
+        priority: 0.8,
     }));
 
     const eventRoutes: MetadataRoute.Sitemap = events.map(e => ({
@@ -80,5 +91,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.9,
     }));
 
-    return [...staticRoutes, ...neighborhoodRoutes, ...collectionRoutes, ...guideRoutes, ...eventRoutes];
+    return [...staticRoutes, ...neighborhoodRoutes, ...collectionRoutes, ...venueRoutes, ...guideRoutes, ...eventRoutes];
 }
