@@ -388,6 +388,9 @@ def run_ra_scout():
                 "url": ra_url or f"https://ra.co/clubs/{venue_data.get('id', '')}",
                 "lat": lat,
                 "lng": lng,
+                # RA gives a street address; save it so the site can show it.
+                # Left out when empty so it never blanks an existing one.
+                **({"address": venue_address.strip()} if (venue_address or "").strip() else {}),
             }, on_conflict="name").execute().data[0]["id"]
 
             # Upsert talent

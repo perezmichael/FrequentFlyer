@@ -4,161 +4,176 @@
     "url": "https://bennyboybrewing.com/calendar",
     "neighborhood": "Lincoln Heights",
     "lat": 34.0747,
-    "lng": -118.2158
+    "lng": -118.2158,
+    "address": "1821 Daly St, Los Angeles, CA 90031"
   },
   {
     "name": "Gold-Diggers",
     "url": "https://gold-diggers.com/pages/drink",
     "neighborhood": "East Hollywood",
     "lat": 34.0906,
-    "lng": -118.3056
+    "lng": -118.3056,
+    "address": "5632 Santa Monica Blvd, Los Angeles, CA 90038"
   },
   {
     "name": "Revenge Of",
     "url": "https://revengeof.com/pages/events",
     "neighborhood": "Glassell Park",
     "lat": 34.1164,
-    "lng": -118.2361
+    "lng": -118.2361,
+    "address": "3420 Eagle Rock Blvd, Los Angeles, CA 90065"
   },
   {
     "name": "Dynasty Typewriter",
     "url": "https://www.dynastytypewriter.com/calendar-squad-up",
     "neighborhood": "Koreatown",
     "lat": 34.061,
-    "lng": -118.2831
+    "lng": -118.2831,
+    "address": "2511 Wilshire Blvd, Los Angeles, CA 90057"
   },
   {
     "name": "Lyric Hyperion",
     "url": "https://www.eventbrite.com/o/58553675543",
     "neighborhood": "Silver Lake",
     "lat": 34.103,
-    "lng": -118.275
+    "lng": -118.275,
+    "address": "2106 Hyperion Ave, Los Angeles, CA 90027"
   },
   {
     "name": "The Elysian",
     "url": "https://www.elysiantheater.com/shows-calendar",
     "neighborhood": "Echo Park",
     "lat": 34.0846,
-    "lng": -118.2467
+    "lng": -118.2467,
+    "address": "1944 Riverside Dr, Los Angeles, CA 90039"
   },
   {
     "name": "Zebulon",
     "url": "https://zebulon.la/",
     "neighborhood": "Silver Lake",
     "lat": 34.1065,
-    "lng": -118.2477
+    "lng": -118.2477,
+    "address": "2478 Fletcher Dr, Los Angeles, CA 90039"
   },
   {
     "name": "The Regent Theater",
     "url": "https://regentdtla.com/events/",
     "neighborhood": "DTLA",
     "lat": 34.0475,
-    "lng": -118.2486
+    "lng": -118.2486,
+    "address": "448 S Main St, Los Angeles, CA 90013"
   },
   {
     "name": "The Goldfish",
     "url": "https://www.thegoldfishla.com/events",
     "neighborhood": "Highland Park",
     "lat": 34.1116,
-    "lng": -118.1966
+    "lng": -118.1966,
+    "address": "5043 York Blvd, Los Angeles, CA 90042"
   },
   {
     "name": "The Echo",
     "url": "https://www.theecho.com/shows",
     "neighborhood": "Echo Park",
     "lat": 34.0778,
-    "lng": -118.2608
+    "lng": -118.2608,
+    "address": "1822 W Sunset Blvd, Los Angeles, CA 90026"
   },
   {
     "name": "Bar Bandini",
     "url": "https://www.barbandini.com",
     "neighborhood": "Echo Park",
     "lat": 34.0784,
-    "lng": -118.2553
+    "lng": -118.2553,
+    "address": "2150 Sunset Blvd, Los Angeles, CA 90026"
   },
   {
     "name": "Stories Books and Cafe",
     "url": "https://www.storiesla.com/events",
     "neighborhood": "Echo Park",
     "lat": 34.0784,
-    "lng": -118.262
+    "lng": -118.262,
+    "address": "1716 W Sunset Blvd, Los Angeles, CA 90026"
   },
   {
     "name": "Akbar",
     "url": "https://www.akbarsilverlake.com",
     "neighborhood": "Silver Lake",
     "lat": 34.0902,
-    "lng": -118.2894
+    "lng": -118.2894,
+    "address": "4356 Sunset Blvd, Los Angeles, CA 90029"
   },
   {
     "name": "Avenue 50 Studio",
     "url": "https://www.avenue50studio.org/events",
     "neighborhood": "Highland Park",
     "lat": 34.112,
-    "lng": -118.1994
+    "lng": -118.1994,
+    "address": "131 N Avenue 50, Los Angeles, CA 90042"
   },
   {
     "name": "The Smell",
     "url": "https://www.thesmell.org",
     "neighborhood": "DTLA",
     "lat": 34.048,
-    "lng": -118.2478
+    "lng": -118.2478,
+    "address": "247 S Main St, Los Angeles, CA 90012"
   },
   {
     "name": "Resident DTLA",
     "url": "https://www.residentla.com/events",
     "neighborhood": "DTLA",
     "lat": 34.0398,
-    "lng": -118.2334
+    "lng": -118.2334,
+    "address": "428 S Hewitt St, Los Angeles, CA 90013"
   },
   {
     "name": "Human Resources",
     "url": "https://www.humanresourcesla.com",
     "neighborhood": "DTLA",
     "lat": 34.0617,
-    "lng": -118.2346
-  },
-  {
-    "name": "Angel City Brewery",
-    "url": "https://www.angelcitybrewery.com/events",
-    "neighborhood": "DTLA",
-    "lat": 34.0453,
-    "lng": -118.2326
+    "lng": -118.2346,
+    "address": "410 Cottage Home St, Los Angeles, CA 90012"
   },
   {
     "name": "Skylight Books",
     "url": "https://www.skylightbooks.com/events",
     "neighborhood": "Los Feliz",
     "lat": 34.1074,
-    "lng": -118.2906
+    "lng": -118.2906,
+    "address": "1818 N Vermont Ave, Los Angeles, CA 90027"
   },
   {
     "name": "The Wiltern",
     "url": "https://www.wiltern.com",
     "neighborhood": "Koreatown",
     "lat": 34.0612,
-    "lng": -118.3085
+    "lng": -118.3085,
+    "address": "3790 Wilshire Blvd, Los Angeles, CA 90010"
   },
   {
     "name": "2220 Arts + Archives",
     "url": "https://2220arts.org/events",
     "neighborhood": "Historic Filipinotown",
     "lat": 34.0612,
-    "lng": -118.2687
+    "lng": -118.2687,
+    "address": "2220 Beverly Blvd, Los Angeles, CA 90057"
   },
   {
     "name": "Permanent Records Roadhouse",
     "url": "https://www.permanentrecordsroadhouse.com",
     "neighborhood": "Cypress Park",
     "lat": 34.0904,
-    "lng": -118.2327
+    "lng": -118.2327,
+    "address": "1906 Cypress Ave, Los Angeles, CA 90065"
   },
   {
     "name": "El Cid",
     "url": "https://www.elcidla.com",
     "neighborhood": "Silver Lake",
     "lat": 34.0915,
-    "lng": -118.2818
+    "lng": -118.2818,
+    "address": "4212 W Sunset Blvd, Los Angeles, CA 90029"
   },
   {
     "name": "Non Plus Ultra",
@@ -172,132 +187,151 @@
     "url": "https://www.tabularasabar.com",
     "neighborhood": "East Hollywood",
     "lat": 34.1018,
-    "lng": -118.3019
+    "lng": -118.3019,
+    "address": "5125 Hollywood Blvd, Los Angeles, CA 90027"
   },
   {
     "name": "The York",
     "url": "https://www.theyorkonyork.com",
     "neighborhood": "Highland Park",
     "lat": 34.1123,
-    "lng": -118.1962
+    "lng": -118.1962,
+    "address": "5018 York Blvd, Los Angeles, CA 90042"
   },
   {
     "name": "Book Show",
     "url": "https://www.bookshowla.com",
     "neighborhood": "Highland Park",
     "lat": 34.1064,
-    "lng": -118.1981
+    "lng": -118.1981,
+    "address": "5503 N Figueroa St, Los Angeles, CA 90042"
   },
   {
     "name": "Cafe Tondo",
     "url": "https://www.cafetondo.com",
     "neighborhood": "Chinatown",
     "lat": 34.0635,
-    "lng": -118.239
+    "lng": -118.239,
+    "address": "1135 N Alameda St, Los Angeles, CA 90012"
   },
   {
     "name": "Treehouse",
     "url": "https://www.treehousela.com",
     "neighborhood": "Chinatown",
     "lat": 34.063,
-    "lng": -118.238
+    "lng": -118.238,
+    "address": "686 N Spring St, Los Angeles, CA 90012"
   },
   {
     "name": "Jameson's Pub",
     "url": "https://culvercity.jamesonsirishpub.com/culver-city-jameson-s-pub-culver-city-events",
     "neighborhood": "Culver City",
     "lat": 34.0228,
-    "lng": -118.3968
+    "lng": -118.3968,
+    "address": "9546 Washington Blvd, Culver City, CA 90232"
   },
   {
     "name": "The Virgil",
     "url": null,
     "neighborhood": "Silver Lake",
     "lat": 34.091047,
-    "lng": -118.2870625
+    "lng": -118.2870625,
+    "address": "4519 Santa Monica Blvd, Los Angeles, CA 90029"
   },
   {
     "name": "Vandell",
     "url": null,
     "neighborhood": "Los Feliz",
     "lat": 34.1073013,
-    "lng": -118.287281
+    "lng": -118.287281,
+    "address": "1966 Hillhurst Avenue, Los Angeles, California 90027"
   },
   {
     "name": "Village Well",
     "url": "https://www.eventbrite.com/o/village-well-books-coffee-56207758273",
     "neighborhood": "Culver City",
     "lat": 34.0206816,
-    "lng": -118.396338
+    "lng": -118.396338,
+    "address": "9900 Culver Blvd, Culver City, CA 90232"
   },
   {
     "name": "The Bamboo Room",
     "url": "https://generallees.com/the-bamboo-room/venue",
     "neighborhood": "West LA",
     "lat": 34.0398386,
-    "lng": -118.4647242
+    "lng": -118.4647242,
+    "address": "12238 Santa Monica Blvd, Los Angeles, CA 90025"
   },
   {
     "name": "General Lee's",
     "url": "https://generallees.com/general-lees/venue",
     "neighborhood": "Chinatown",
     "lat": 34.0658438,
-    "lng": -118.2375382
+    "lng": -118.2375382,
+    "address": "475 Gin Ling Way, Los Angeles, CA 90012"
   },
   {
     "name": "Milky's",
     "url": "https://milkysla.com/",
     "neighborhood": "El Sereno",
     "lat": 34.067464,
-    "lng": -118.17848
+    "lng": -118.17848,
+    "address": "5240 Alhambra Ave, Los Angeles, CA 90032"
   },
   {
     "name": "Lodge Room",
     "url": "https://www.lodgeroomhlp.com/",
     "neighborhood": "Highland Park",
     "lat": 34.10913,
-    "lng": -118.19458
+    "lng": -118.19458,
+    "address": "104 N Avenue 56, Los Angeles, CA 90042"
   },
   {
     "name": "The Belasco",
     "url": "https://www.thebelasco.com/shows",
     "neighborhood": "DTLA",
     "lat": 34.04082,
-    "lng": -118.25907
+    "lng": -118.25907,
+    "address": "1050 S Hill St, Los Angeles, CA 90015"
   },
   {
     "name": "The Bellwether",
     "url": "https://thebellwetherla.com/shows/",
     "neighborhood": "Koreatown",
     "lat": 34.06241,
-    "lng": -118.29857
+    "lng": -118.29857,
+    "address": "333 S Boylston St, Los Angeles, CA 90017"
   },
   {
     "name": "The Glass House",
     "url": "https://theglasshouse.us/",
     "neighborhood": "Pomona",
     "lat": 34.0575,
-    "lng": -117.75146
+    "lng": -117.75146,
+    "address": "200 W 2nd St, Pomona, CA 91766"
   },
   {
     "name": "Programme",
     "url": "https://programmehq.com/",
     "neighborhood": "Fullerton",
     "lat": 33.87432,
-    "lng": -117.88745
+    "lng": -117.88745,
+    "address": "2495 E Chapman Ave, Fullerton, CA 92831"
   },
   {
     "name": "Catch One",
     "url": "https://www.catch.one/events",
     "neighborhood": "Arlington Heights",
     "lat": 34.048,
-    "lng": -118.3239
+    "lng": -118.3239,
+    "address": "4067 W Pico Blvd, Los Angeles, CA 90019"
   },
   {
     "name": "Origin",
     "url": "https://www.eventbrite.com/o/origin-120849311729",
     "neighborhood": "Arts District",
     "lat": 34.0377,
-    "lng": -118.2316
+    "lng": -118.2316,
+    "address": "613 Imperial St, Los Angeles, CA 90021"
   }
 ]
