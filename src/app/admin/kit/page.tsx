@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import KitClient, { KitEvent } from './KitClient';
+import { isPresetKey, presetWindow } from './presets';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,22 +37,30 @@ function rollingWindow(days: number, now = new Date()) {
 export default async function KitPage({
     searchParams,
 }: {
-    searchParams?: { days?: string };
+    searchParams?: { days?: string; preset?: string };
 }) {
-    // Default is the weekend block; ?days=N widens it, so a flyer for a show
-    // three weeks out is still reachable without editing code.
+    // ?preset= picks a post type (its own window and filter). Otherwise the
+    // default is the weekend block, and ?days=N widens it so a flyer for a
+    // show three weeks out is still reachable without editing code.
+    const requested = searchParams?.preset;
+    const preset = isPresetKey(requested) ? requested : null;
     const days = Number(searchParams?.days);
-    const { from, to } = Number.isFinite(days) && days > 0
-        ? rollingWindow(Math.min(days, 90))
-        : weekendWindow();
+    const hasDays = !preset && Number.isFinite(days) && days > 0;
+    const { from, to } = preset
+        ? presetWindow(preset)
+        : hasDays
+            ? rollingWindow(Math.min(days, 90))
+            : weekendWindow();
 
     const { data, error } = await supabase
         .from('events')
-        .select('id, event_name, event_date, start_time, end_time, flyer_url, event_vibe, curation_level, source_url, status, metadata, editor_locked, venues (name, neighborhood, url)')
+        .select('id, event_name, event_date, start_time, end_time, flyer_url, event_vibe, curation_level, source_url, status, metadata, editor_locked, venues (id, name, neighborhood, url, instagram_handle)')
         .gte('event_date', from)
         .lte('event_date', to)
         .eq('status', 'approved')
-        .order('event_date', { ascending: true });
+        .order('event_date', { ascending: true })
+        // Slide order is caption order, so within a day it runs by start time.
+        .order('start_time', { ascending: true, nullsFirst: false });
 
     if (error) console.error('Kit fetch error:', error);
 
@@ -64,6 +73,9 @@ export default async function KitPage({
         flyerUrl: e.flyer_url || null,
         vibe: e.event_vibe || null,
         venue: e.venues?.name || '',
+        venueId: e.venues?.id || null,
+        venueHandle: e.venues?.instagram_handle?.trim() || null,
+        price: typeof e.metadata?.price === 'string' && e.metadata.price.trim() ? e.metadata.price.trim() : null,
         neighborhood: e.venues?.neighborhood || '',
         isPick: e.curation_level === 'ff_curated',
         // The event's own page beats the venue calendar — it's what you'd
@@ -83,5 +95,5 @@ export default async function KitPage({
         scrapedValues: e.metadata?.scraped_values || {},
     }));
 
-    return <KitClient events={events} from={from} to={to} activeDays={Number.isFinite(days) && days > 0 ? days : null} />;
+    return <KitClient events={events} from={from} to={to} activeDays={hasDays ? days : null} preset={preset} />;
 }

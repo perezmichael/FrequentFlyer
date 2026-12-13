@@ -603,6 +603,11 @@ def upload_flyer(image_url, event_id, referer=None):
         if len(data) < 1500 or not looks_like_image(data):
             return None, None
 
+        size = image_size(data)
+        if size and size[1] and size[0] / size[1] > MAX_FLYER_ASPECT:
+            print(f"   🚫 Skipping a {size[0]}×{size[1]} banner — too wide to be a flyer")
+            return None, None
+
         # Store the type the bytes actually are. The path keeps its .jpg
         # spelling — Supabase serves from the stored content-type, not the
         # extension, and renaming would churn every flyer URL for nothing.
@@ -994,6 +999,74 @@ def clean_time(value):
     return f"{hour:02d}:{minute:02d}:00"
 
 
+def to_evening(value, is_end=False):
+    """
+    Move a morning time to the evening, for venues flagged "evening_times".
+
+    The Regent prints "Doors 6:00 / Show 7:30" with no AM/PM, and the model
+    read every one as morning — Jiji's Jazz Club at 07:30, SOS Presents at
+    06:30, Peaches Christ at 08:00. A concert hall has no 7:30am shows, so for
+    a venue that only runs evenings, 1:00–11:59 means PM.
+
+    End times from 1–4am are left alone: "8PM–2AM" ends after midnight.
+    """
+    if not value:
+        return value
+    hour = int(value[:2])
+    floor = 5 if is_end else 1
+    if floor <= hour <= 11:
+        return f"{hour + 12:02d}{value[2:]}"
+    return value
+
+
+def image_size(data):
+    """
+    (width, height) from an image's header bytes, or None if unreadable.
+    Covers PNG, GIF, JPEG and WebP — the formats looks_like_image accepts —
+    without pulling in an imaging library for one ratio check.
+    """
+    try:
+        if data[:8] == b'\x89PNG\r\n\x1a\n':
+            return int.from_bytes(data[16:20], 'big'), int.from_bytes(data[20:24], 'big')
+        if data[:6] in (b'GIF87a', b'GIF89a'):
+            return int.from_bytes(data[6:8], 'little'), int.from_bytes(data[8:10], 'little')
+        if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+            chunk = data[12:16]
+            if chunk == b'VP8X':
+                return 1 + int.from_bytes(data[24:27], 'little'), 1 + int.from_bytes(data[27:30], 'little')
+            if chunk == b'VP8L':
+                bits = int.from_bytes(data[21:25], 'little')
+                return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+            if chunk == b'VP8 ':
+                return int.from_bytes(data[26:28], 'little') & 0x3FFF, int.from_bytes(data[28:30], 'little') & 0x3FFF
+            return None
+        if data[:2] == b'\xff\xd8':
+            i = 2
+            while i + 9 < len(data):
+                if data[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = data[i + 1]
+                # SOF0–SOF15 carry the frame size; C4/C8/CC are not frames.
+                if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                    return int.from_bytes(data[i + 7:i + 9], 'big'), int.from_bytes(data[i + 5:i + 7], 'big')
+                if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                    i += 2
+                    continue
+                i += 2 + int.from_bytes(data[i + 2:i + 4], 'big')
+        return None
+    except Exception:
+        return None
+
+
+# Wider than this is a site banner, not a flyer. The Regent's Ticketmaster
+# pages carry the venue's 1532×564 logo strip (2.7:1) for promoter-booked
+# nights, and it was stored as the flyer for Together Pangea and Jiji's Jazz
+# Club. Posters are portrait or square; Eventbrite's own 2:1 event images are
+# real art and stay under the line.
+MAX_FLYER_ASPECT = 2.3
+
+
 def distill_event_text(raw_text, limit=30000):
     """
     Shrink scraped body text to the portion most likely to contain event
@@ -1340,6 +1413,8 @@ def run_master_scout():
                  evening before: "10PM-2AM" is start 22:00, end 02:00.
                - ONLY state a time the text actually gives. Do NOT guess from
                  the venue's opening hours. If the text doesn't say, return "".
+               - A time printed without AM/PM for a concert, club night or
+                 comedy show is PM: "Doors 6:00 / Show 7:30" is 18:00 / 19:30.
             8. "price" is what it costs to get in, copied from the TEXT — e.g.
                "$15", "$20-25", "Free", "Free with RSVP", "Sliding scale".
                - ONLY state a price the text actually gives. Do NOT guess, and
@@ -1475,6 +1550,12 @@ def run_master_scout():
                             "age_restriction": (event.get('age_restriction') or '').strip(),
                         }
                     }
+
+                    # Evening-only rooms (venues.json "evening_times": true)
+                    # print bare clock times; see to_evening().
+                    if v.get('evening_times'):
+                        event_payload["start_time"] = to_evening(event_payload["start_time"])
+                        event_payload["end_time"] = to_evening(event_payload["end_time"], is_end=True)
 
                     # Match on a NORMALIZED name, not an exact one. The same
                     # event gets listed under title variants across runs
