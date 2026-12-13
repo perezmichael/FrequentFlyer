@@ -172,15 +172,20 @@ function applyHalo(ctx: CanvasRenderingContext2D, on: boolean) {
 
 export default function CoverSlide({
     dateRange,
+    defaultHeadline = 'Things to do in LA this week',
+    defaultTeaser = '',
     fonts,
 }: {
     /** e.g. "Monday Aug 4 – Sunday Aug 10" — prefilled, still editable. */
     dateRange: string;
+    /** The post type's headline ("Free this week in LA"), still editable. */
+    defaultHeadline?: string;
+    defaultTeaser?: string;
     fonts: { grotesk: string; mono: string } | null;
 }) {
-    const [headline, setHeadline] = useState('Things to do in LA this week');
+    const [headline, setHeadline] = useState(defaultHeadline);
     const [rangeLine, setRangeLine] = useState(dateRange);
-    const [teaser, setTeaser] = useState('');
+    const [teaser, setTeaser] = useState(defaultTeaser);
     const [artUrl, setArtUrl] = useState<string | null>(null);
     const [artName, setArtName] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -206,6 +211,8 @@ export default function CoverSlide({
     const [halo, setHalo] = useState(true);
 
     useEffect(() => { setRangeLine(dateRange); }, [dateRange]);
+    useEffect(() => { setHeadline(defaultHeadline); }, [defaultHeadline]);
+    useEffect(() => { setTeaser(defaultTeaser); }, [defaultTeaser]);
 
     // Object URLs are revoked on replace so a long session doesn't leak them.
     useEffect(() => () => { if (artUrl) URL.revokeObjectURL(artUrl); }, [artUrl]);

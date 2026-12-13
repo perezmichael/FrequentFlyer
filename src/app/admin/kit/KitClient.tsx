@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { resolveVibeEmoji } from '@/features/frequent-flyer/data/vibeEmoji';
 import EventEditorSheet, { EditorEvent } from '@/features/admin/components/EventEditorSheet';
 import CoverSlide from './CoverSlide';
+import CaptionBuilder from './CaptionBuilder';
+import { PRESETS, PRESET_ORDER, PresetKey, shortRange } from './presets';
 
 export interface KitEvent {
     id: string;
@@ -14,7 +16,10 @@ export interface KitEvent {
     flyerUrl: string | null;
     vibe: string | null;
     venue: string;
+    venueId: string | null;
+    venueHandle: string | null;
     neighborhood: string;
+    price: string | null;
     isPick: boolean;
     sourceUrl: string | null;
     vibeScore: number | null;
@@ -123,13 +128,23 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, max
     return lines;
 }
 
-export default function KitClient({ events: rawEvents, from, to, activeDays }: {
-    events: KitEvent[]; from: string; to: string; activeDays: number | null;
+export default function KitClient({ events: serverEvents, from, to, activeDays, preset }: {
+    events: KitEvent[]; from: string; to: string; activeDays: number | null; preset: PresetKey | null;
 }) {
-    // Opens on Picks when the week has any — that's the list you came to
-    // build from. Falls back to Suggested on a week with none, so the kit is
-    // never empty on arrival.
-    const initialMode: Mode = rawEvents.some(e => e.isPick) ? 'picks' : 'suggested';
+    const presetDef = preset ? PRESETS[preset] : null;
+    // A post type narrows the window to what belongs in that post ("free",
+    // "comedy"…) before any mode or venue filter runs.
+    const rawEvents = useMemo(
+        () => (presetDef?.match ? serverEvents.filter(presetDef.match) : serverEvents),
+        [serverEvents, presetDef],
+    );
+
+    // Opens on Picks when the set has any — that's the list you came to
+    // build from. Otherwise Suggested, and on a themed post with nothing
+    // scoring 7+ with a flyer (free events often have neither), everything.
+    const initialMode: Mode = rawEvents.some(e => e.isPick)
+        ? 'picks'
+        : pickFor('suggested', rawEvents).length ? 'suggested' : 'all';
     const [mode, setMode] = useState<Mode>(initialMode);
     const [selected, setSelected] = useState<Set<string>>(
         () => new Set(pickFor(initialMode, rawEvents).map(e => e.id))
@@ -348,15 +363,35 @@ export default function KitClient({ events: rawEvents, from, to, activeDays }: {
         <div className="min-h-screen bg-cream px-6 py-10">
             <h1 className="font-space-grotesk text-[32px] font-bold text-ink">Carousel kit</h1>
             <p className="font-space-mono text-[13px] uppercase tracking-[-0.44px] text-ink/60 mt-1">
-                {range} · {chosen.length} slides selected · {visible.length} of {events.length} events in play
+                {presetDef ? `${presetDef.label} · ` : ''}{range} · {chosen.length} slides selected · {visible.length} of {events.length} events in play
             </p>
+
+            {/* Post types: each sets its own dates, filter, cover copy and
+                caption. The window chips below are the manual override. */}
+            <div className="flex flex-wrap items-center gap-2 mt-5">
+                <span className="font-space-mono text-[11px] uppercase tracking-[-0.44px] text-ink/50">Post</span>
+                {PRESET_ORDER.map(key => {
+                    const on = preset === key;
+                    return (
+                        <a
+                            key={key}
+                            href={`/admin/kit?preset=${key}`}
+                            className={`rounded-full border px-4 py-2 font-space-mono text-[13px] uppercase tracking-[-0.44px] no-underline transition-colors ${
+                                on ? 'bg-ink text-cream border-ink' : 'border-black/30 text-ink/70 hover:border-black/60'
+                            }`}
+                        >
+                            {PRESETS[key].label}
+                        </a>
+                    );
+                })}
+            </div>
 
             {/* A flyer often lands weeks before the date. Without this the kit
                 could only ever see the coming weekend. */}
-            <div className="flex items-center gap-2 mt-5">
+            <div className="flex items-center gap-2 mt-3">
                 <span className="font-space-mono text-[11px] uppercase tracking-[-0.44px] text-ink/50">Window</span>
                 {([['Weekend', null], ['7 days', 7], ['14 days', 14], ['30 days', 30]] as const).map(([label, d]) => {
-                    const on = activeDays === d;
+                    const on = !preset && activeDays === d;
                     return (
                         <a
                             key={label}
@@ -417,7 +452,20 @@ export default function KitClient({ events: rawEvents, from, to, activeDays }: {
                 </div>
             </div>
 
-            <CoverSlide dateRange={coverRange} fonts={fonts} />
+            <CoverSlide
+                dateRange={presetDef ? shortRange(from, to) : coverRange}
+                defaultHeadline={presetDef?.headline}
+                defaultTeaser={presetDef?.teaser}
+                fonts={fonts}
+            />
+
+            <CaptionBuilder
+                preset={presetDef}
+                slides={chosen.map(e => ({
+                    id: e.id, title: e.title, date: e.date, startTime: e.startTime,
+                    venue: e.venue, venueId: e.venueId, venueHandle: e.venueHandle, price: e.price,
+                }))}
+            />
 
             {/* Venues first: the coarse dial. Muting one removes its events
                 from every mode at once. */}
