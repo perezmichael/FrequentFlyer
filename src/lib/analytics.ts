@@ -62,6 +62,14 @@ export type AnalyticsEvent =
      * phones.
      */
     | 'filter_used'
+    /**
+     * A search settled: fired once typing pauses or on Enter, not per
+     * keystroke. Carries the query, how many listings it found, whether that
+     * was an exact or a fallback match, and what the parser understood. That
+     * is how to tell which words the lexicon is missing (a query that only
+     * ever finds fallback results is one), and whether anyone searches at all.
+     */
+    | 'search_used'
     /** The newsletter popup appeared, was closed (with `how`), or got a
      *  signup. shown → subscribed is the conversion rate; if dismissals with
      *  how='backdrop' dominate, people are closing it reflexively. */

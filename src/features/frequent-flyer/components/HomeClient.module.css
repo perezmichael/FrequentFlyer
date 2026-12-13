@@ -83,9 +83,9 @@
 .noResults {
     padding: 2rem;
     text-align: center;
-    color: var(--secondary-foreground);
-    background: var(--secondary);
-    border-radius: 12px;
+    color: var(--ff-ink, #1a1a1a);
+    border: 1px dashed rgba(0, 0, 0, 0.3);
+    border-radius: 16px;
 }
 
 /* Tab bar — hidden on desktop, shown on mobile */
@@ -221,4 +221,138 @@
 
 @media (max-width: 767px) {
     .picksItem { flex-basis: 156px; min-width: 156px; }
+}
+
+/* ---- Day sections ------------------------------------------------------
+   The feed is grouped by day because that's how it's used: half of opened
+   events are same-day. A header spans the grid so a day's cards start on a
+   fresh row. */
+.dayHeader {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-top: 14px;
+    margin-bottom: -8px;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.64px;
+    color: var(--ff-ink, #1a1a1a);
+}
+
+.dayHeader:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.dayDate,
+.dayCount {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: -0.44px;
+    color: rgba(0, 0, 0, 0.5);
+}
+
+.dayCount {
+    margin-left: auto;
+}
+
+/* Desktop scrolls the list inside its own column, so a day's header can pin
+   to the top of it while you read that day. On mobile the page scrolls under
+   a fixed navbar, where a sticky header would need to track its height. */
+@media (min-width: 768px) {
+    .dayHeader {
+        position: sticky;
+        top: -1rem;
+        z-index: 5;
+        background: var(--ff-cream, #FFFAEB);
+        padding-bottom: 10px;
+        margin-bottom: -18px;
+    }
+}
+
+.fallbackNote {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: -0.44px;
+    color: rgba(0, 0, 0, 0.55);
+    margin-bottom: 16px;
+}
+
+.laterLink {
+    display: block;
+    margin: 32px auto 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: -0.64px;
+    color: var(--ff-accent, #C2371B);
+    text-underline-offset: 4px;
+}
+
+.laterLink:hover {
+    text-decoration: underline;
+}
+
+.altPill {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: -0.44px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(0, 0, 0, 0.4);
+    transition: background-color 150ms, color 150ms;
+}
+
+.altPill:hover {
+    background: #1a1a1a;
+    color: #FFFAEB;
+}
+
+/* ---- Map legend: what the highlighted pins mean ------------------------- */
+.mapLegend {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 900;
+    display: flex;
+    gap: 12px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(0, 0, 0, 0.4);
+    background: var(--ff-cream, #FFFAEB);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: -0.44px;
+    pointer-events: none;
+}
+
+.mapLegend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legendHot,
+.legendDim {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #FFFAEB;
+}
+
+.legendHot {
+    box-shadow: 0 0 0 2px #C2371B;
+}
+
+.legendDim {
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    opacity: 0.6;
 }

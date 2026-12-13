@@ -49,3 +49,19 @@ export const inputPill =
  *  one action a form exists to take. */
 export const solidPill =
     'font-space-mono leading-none text-[15px] tracking-[-0.64px] uppercase bg-ink text-cream border border-ink rounded-full px-5 py-2.5 hover:bg-transparent hover:text-ink transition-[color,background-color,transform] duration-150 active:scale-95 whitespace-nowrap disabled:opacity-50 disabled:pointer-events-none';
+
+/** The home page's search bar: a tall pill that holds an icon, the input and
+ *  a clear button. Focus is shown on the pill (focus-within), not the bare
+ *  input, so the whole capsule lights up as one control. */
+export const searchPill =
+    'flex items-center gap-[10px] w-full min-w-0 bg-cream border border-black/40 rounded-full pl-[16px] pr-[6px] h-[48px] transition-[border-color,box-shadow] duration-150 hover:border-black focus-within:border-black focus-within:ring-2 focus-within:ring-brand/30';
+
+/** The input inside searchPill. 16px so iOS Safari doesn't zoom on focus;
+ *  `!outline-none` beats the global :focus-visible rule like inputPill does. */
+export const searchInput =
+    'flex-1 min-w-0 bg-transparent font-space-mono text-[16px] tracking-[-0.44px] text-ink placeholder:text-black/45 !outline-none';
+
+/** A filter the search understood, shown back as a removable pill. Solid
+ *  like an active filterPill, because it IS an active filter. */
+export const chipRemovable =
+    `${filterPillBase} ${filterPillActive} inline-flex items-center gap-[6px] pr-[8px] hover:bg-ink/85`;

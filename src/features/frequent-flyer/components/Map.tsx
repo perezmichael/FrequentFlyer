@@ -36,6 +36,25 @@ interface MapProps {
     // Changes whenever the map's container visibility changes (e.g. mobile tab
     // switch) so the map can recalc its size and load tiles.
     resizeSignal?: string | number;
+    /**
+     * Events to emphasize, e.g. tonight's within a week-long view. When set,
+     * venues with none of these fade back, so the map answers "where can I
+     * go tonight" at a glance without hiding the rest of the week. Null or
+     * empty means everything renders normally.
+     */
+    highlightIds?: Set<string> | null;
+}
+
+type PinState = 'normal' | 'hot' | 'dim';
+
+// The wrapper carries the emphasis so both marker shapes share one rule:
+// "hot" gets a brick ring, "dim" fades and shrinks a little.
+function pinWrap(state: PinState, inner: string): string {
+    if (state === 'normal') return inner;
+    const style = state === 'hot'
+        ? 'border-radius:50%;box-shadow:0 0 0 2.5px #C2371B;'
+        : 'opacity:0.42;transform:scale(0.82);filter:saturate(0.4);';
+    return `<div style="${style}">${inner}</div>`;
 }
 
 function MapUpdater({ center }: { center: [number, number] }) {
@@ -118,6 +137,7 @@ function FitBounds({ points }: { points: [number, number][] }) {
 
         let cancelled = false;
         let tries = 0;
+        let detach: (() => void) | null = null;
 
         const fit = () => {
             if (cancelled) return;
@@ -127,8 +147,21 @@ function FitBounds({ points }: { points: [number, number][] }) {
             // random street with every pin off-screen. Wait for real dimensions
             // rather than fitting to nothing.
             const size = map.getSize();
-            if ((size.x < 50 || size.y < 50) && tries++ < 20) {
-                setTimeout(fit, 50);
+            if (size.x < 50 || size.y < 50) {
+                if (tries++ < 20) { setTimeout(fit, 50); return; }
+                // Still zero-size: the map is hidden (the mobile Events tab).
+                // Fitting now throws "Invalid LatLng (NaN, NaN)", which every
+                // keystroke in search would trigger. Park the fit and apply it
+                // when the map is shown and Leaflet reports a real size.
+                const onResize = () => {
+                    const s = map.getSize();
+                    if (cancelled || s.x < 50 || s.y < 50) return;
+                    map.off('resize', onResize);
+                    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 14, animate: false });
+                    firstFit.current = false;
+                };
+                map.on('resize', onResize);
+                detach = () => map.off('resize', onResize);
                 return;
             }
             map.flyToBounds(bounds, {
@@ -145,7 +178,7 @@ function FitBounds({ points }: { points: [number, number][] }) {
         };
 
         fit();
-        return () => { cancelled = true; };
+        return () => { cancelled = true; detach?.(); };
     }, [signature, map]);
 
     return null;
@@ -218,11 +251,11 @@ import { resolveVibeEmoji, representativeEmoji } from '@/features/frequent-flyer
 const getVibeEmoji = (vibe: string): string => resolveVibeEmoji(vibe);
 
 // Single event at a location — small emoji dot
-const createSingleIcon = (vibes: string[]) => {
+const createSingleIcon = (vibes: string[], state: PinState = 'normal') => {
     const emoji = getVibeEmoji(vibes[0]);
     return L.divIcon({
         className: 'custom-map-marker',
-        html: `<div style="
+        html: pinWrap(state, `<div style="
             background: #FFFAEB;
             width: 32px;
             height: 32px;
@@ -233,17 +266,17 @@ const createSingleIcon = (vibes: string[]) => {
             display: flex;
             align-items: center;
             justify-content: center;
-        ">${emoji}</div>`,
+        ">${emoji}</div>`),
         iconSize: [32, 32],
         iconAnchor: [16, 16],
     });
 };
 
 // Multiple events at the same location — representative emoji + count badge
-const createClusterIcon = (count: number, emoji: string) => {
+const createClusterIcon = (count: number, emoji: string, state: PinState = 'normal') => {
     return L.divIcon({
         className: 'custom-map-marker',
-        html: `<div style="position: relative; width: 38px; height: 38px;">
+        html: pinWrap(state, `<div style="position: relative; width: 38px; height: 38px;">
             <div style="
                 background: #FFFAEB;
                 width: 38px;
@@ -275,7 +308,7 @@ const createClusterIcon = (count: number, emoji: string) => {
                 align-items: center;
                 justify-content: center;
             ">${count}</div>
-        </div>`,
+        </div>`),
         iconSize: [38, 38],
         iconAnchor: [19, 19],
     });
@@ -454,7 +487,7 @@ function EventPopup({
     );
 }
 
-export default function Map({ events = [], selectedEventId, onMarkerClick, onEventOpen, route, resizeSignal }: MapProps) {
+export default function Map({ events = [], selectedEventId, onMarkerClick, onEventOpen, route, resizeSignal, highlightIds }: MapProps) {
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [activeGroup, setActiveGroup] = useState<PlacedEvent[] | null>(null);
     const [activeGroupIndex, setActiveGroupIndex] = useState(0);
@@ -554,14 +587,19 @@ export default function Map({ events = [], selectedEventId, onMarkerClick, onEve
                 {/* One marker per unique venue location */}
                 {locationGroups.map((group) => {
                     const first = group[0];
+                    const state: PinState = !highlightIds?.size
+                        ? 'normal'
+                        : group.some(e => highlightIds.has(e.id)) ? 'hot' : 'dim';
                     const icon = group.length === 1
-                        ? createSingleIcon(first.vibe)
-                        : createClusterIcon(group.length, representativeEmoji(group.map(e => e.vibe?.[0])));
+                        ? createSingleIcon(first.vibe, state)
+                        : createClusterIcon(group.length, representativeEmoji(group.map(e => e.vibe?.[0])), state);
                     return (
                         <Marker
                             key={`${first.lat},${first.lng}`}
                             position={[first.lat, first.lng]}
                             icon={icon}
+                            // Highlighted venues draw above faded ones where they overlap.
+                            zIndexOffset={state === 'hot' ? 1000 : state === 'dim' ? -1000 : 0}
                             eventHandlers={{
                                 click: () => handleMarkerClick(group),
                             }}
