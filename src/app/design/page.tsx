@@ -19,6 +19,9 @@ import {
     filterPillInactive,
     inputPill,
     solidPill,
+    searchPill,
+    searchInput,
+    chipRemovable,
 } from '@/features/frequent-flyer/design/patterns';
 
 export const metadata: Metadata = {
@@ -249,6 +252,18 @@ export default function DesignPage() {
                         <Demo code="inputPill + solidPill — the newsletter form">
                             <input className={`${inputPill} max-w-[260px]`} placeholder="you@email.com" readOnly />
                             <span className={solidPill}>Sign up</span>
+                        </Demo>
+
+                        <Demo code="searchPill + searchInput — the home page search">
+                            <div className={`${searchPill} max-w-[420px]`}>
+                                <span aria-hidden className="text-black/60">⌕</span>
+                                <input className={searchInput} placeholder="comedy tonight, free in echo park…" readOnly />
+                            </div>
+                        </Demo>
+
+                        <Demo code="chipRemovable — a filter the search understood">
+                            <span className={chipRemovable}>Tonight <span aria-hidden>×</span></span>
+                            <span className={chipRemovable}>Silver Lake <span aria-hidden>×</span></span>
                         </Demo>
 
                         <Demo code="filterPillBase + filterPillActive / filterPillInactive">

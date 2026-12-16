@@ -16,6 +16,15 @@ import styles from './EventDetailSheet.module.css';
 interface EventDetailSheetProps {
     event: Event | null;
     onClose: () => void;
+    /**
+     * Where the listing was opened from, merged into `event_opened`: the
+     * surface (feed, picks strip, map, search suggestion), its position in
+     * the list, how many days out it is, and the time filter and search in
+     * effect. Without it, "which cards get opened" can't be separated from
+     * "which cards were near the top", and that bias skews every layout
+     * decision taken from this event.
+     */
+    openContext?: Record<string, unknown>;
 }
 
 /**
@@ -28,7 +37,7 @@ interface EventDetailSheetProps {
 const DISMISS_DISTANCE = 110;
 const DISMISS_VELOCITY = 0.55; // px per ms
 
-export default function EventDetailSheet({ event, onClose }: EventDetailSheetProps) {
+export default function EventDetailSheet({ event, onClose, openContext }: EventDetailSheetProps) {
     const mapsHref = event
         ? mapsUrl({
             name: event.venueName,
@@ -61,7 +70,11 @@ export default function EventDetailSheet({ event, onClose }: EventDetailSheetPro
             neighborhood: event.neighborhood,
             curationLevel: event.curationLevel,
             hasFlyer: Boolean(event.imageIsFlyer),
+            ...openContext,
         });
+        // Context travels with the event it was set for; re-firing when only
+        // the context object changes would double-count the open.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [event]);
 
     const onPointerDown = (e: React.PointerEvent) => {

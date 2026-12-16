@@ -18,6 +18,12 @@ for maps · fabric.js for the flyer canvas.
 - `src/features/admin/**` — admin tooling. **This is the only area that uses the
   shadcn primitives in `src/components/ui/*`** (and therefore the oklch tokens in
   `globals.css`). Leave those alone.
+- `src/features/frequent-flyer/search/**` — the home page search. Runs in the
+  browser on every keystroke: `parseQuery` reads dates, places, prices and
+  topics out of free text, `match`/`engine` filter the feed (typo-tolerant),
+  and `lexicon.ts` holds the synonyms and place aliases. `/api/search` asks
+  Gemini only for queries the parser can't explain, and returns filters, never
+  results. It needs `GEMINI_API_KEY`; without it search stays local-only.
 - `src/components/**` — a few genuinely shared components (Navbar wrapper, Map,
   loaders) plus `ui/` (shadcn, admin-only).
 
@@ -78,6 +84,9 @@ From `@/features/frequent-flyer/design/patterns`:
 | `createPill` | Primary CTA pill — outline that inverts to black-on-cream on hover |
 | `filterPill(active: boolean)` | Small day/neighborhood filter pill (active = solid black, inactive = outlined) |
 | `filterPillBase` / `filterPillActive` / `filterPillInactive` | The parts, if you need them separately |
+| `inputPill` / `solidPill` | Text input as a pill, and its filled submit button (newsletter form) |
+| `searchPill` + `searchInput` | The home page search bar: tall pill wrapping icon, input and clear button |
+| `chipRemovable` | A filter the search understood, shown back as a solid pill with ✕ |
 
 ```tsx
 import { navLink, createPill, filterPill } from '@/features/frequent-flyer/design/patterns';
