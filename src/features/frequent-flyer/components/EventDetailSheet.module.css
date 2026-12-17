@@ -34,7 +34,11 @@
     border-radius: var(--sheet-radius, 20px) var(--sheet-radius, 20px) 0 0;
     overflow-y: auto;
     animation: slideUp var(--sheet-slide-duration, 0.35s) var(--sheet-slide-ease, cubic-bezier(0.14, 0.92, 0.24, 1.15));
-    box-shadow: 0 -8px 40px rgba(26, 26, 26, 0.25);
+    /* The second layer is a solid cream copy of the sheet pushed 120px down.
+       The slide-up and spring-back curves overshoot, lifting the sheet past
+       the bottom edge for a moment; this fills the gap that would open under
+       it, so the bounce reads as one surface. Desktop replaces it below. */
+    box-shadow: 0 -8px 40px rgba(26, 26, 26, 0.25), 0 120px 0 0 #FFFAEB;
     /* Springs the sheet back when a drag doesn't travel far enough to dismiss. */
     transition: transform var(--sheet-spring-duration, 0.4s) var(--sheet-spring-ease, cubic-bezier(0.13, 0.98, 0.13, 1.32));
 }
@@ -69,7 +73,7 @@
 
 @media (min-width: 768px) {
     .closing {
-        transition-duration: var(--sheet-exit-duration-desktop, 0.12s);
+        transition-duration: var(--sheet-exit-duration-desktop, 0.15s);
         transition-timing-function: var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1));
     }
 
@@ -77,8 +81,8 @@
         transform: scale(0.96);
         opacity: 0;
         transition:
-            transform var(--sheet-exit-duration-desktop, 0.12s) var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1)),
-            opacity var(--sheet-exit-duration-desktop, 0.12s) var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1));
+            transform var(--sheet-exit-duration-desktop, 0.15s) var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1)),
+            opacity var(--sheet-exit-duration-desktop, 0.15s) var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1));
     }
 }
 

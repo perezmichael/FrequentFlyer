@@ -48,7 +48,7 @@ const SHEET_DIALS = {
     // Phone: closing slides the sheet back down, from wherever a drag left it.
     slideDown: { type: 'easing', duration: 0.2, ease: [0.32, 0.72, 0, 1] },
     // Desktop: closing fades and shrinks the modal slightly.
-    popOut: { type: 'easing', duration: 0.12, ease: [0.32, 0.72, 0, 1] },
+    popOut: { type: 'easing', duration: 0.15, ease: [0.32, 0.72, 0, 1] },
     // A drag that falls short of dismissing springs back with this.
     springBack: { type: 'easing', duration: 0.4, ease: [0.13, 0.98, 0.13, 1.32] },
     backdrop: {
