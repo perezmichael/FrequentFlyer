@@ -49,6 +49,39 @@
     }
 }
 
+/* Closing: EventDetailSheet adds .closing, waits out the exit, then unmounts.
+   The backdrop clears while the sheet slides back down (phone) or fades and
+   shrinks (desktop). Starting from the sheet's current transform means a
+   drag-to-dismiss carries on from where the finger let go. */
+.closing {
+    background: transparent;
+    backdrop-filter: blur(0);
+    pointer-events: none;
+    transition:
+        background var(--sheet-exit-duration, 0.2s) var(--sheet-exit-ease, cubic-bezier(0.32, 0.72, 0, 1)),
+        backdrop-filter var(--sheet-exit-duration, 0.2s) var(--sheet-exit-ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.closing .sheet {
+    transform: translateY(100%);
+    transition: transform var(--sheet-exit-duration, 0.2s) var(--sheet-exit-ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+@media (min-width: 768px) {
+    .closing {
+        transition-duration: var(--sheet-exit-duration-desktop, 0.12s);
+        transition-timing-function: var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1));
+    }
+
+    .closing .sheet {
+        transform: scale(0.96);
+        opacity: 0;
+        transition:
+            transform var(--sheet-exit-duration-desktop, 0.12s) var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1)),
+            opacity var(--sheet-exit-duration-desktop, 0.12s) var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1));
+    }
+}
+
 .grabber {
     position: sticky;
     top: 0;

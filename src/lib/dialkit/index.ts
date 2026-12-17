@@ -74,3 +74,8 @@ export function cssTiming(t: TransitionConfig): { duration: string; ease: string
     }
     return { duration: `${t.visualDuration ?? 0.3}s`, ease: 'cubic-bezier(0.22, 1, 0.36, 1)' };
 }
+
+/** A DialKit easing or spring control's length in seconds, for JS timers. */
+export function cssSeconds(t: TransitionConfig): number {
+    return t.type === 'easing' ? t.duration : t.visualDuration ?? 0.3;
+}

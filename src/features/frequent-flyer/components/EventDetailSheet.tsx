@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import OutboundLink from './OutboundLink';
 import { Event, formatEventDateTime } from '@/features/frequent-flyer/data/events';
 import { hasRealImage } from '@/features/frequent-flyer/data/vibePlaceholders';
@@ -11,7 +11,7 @@ import ShareButton from './ShareButton';
 import MapPinLink from './MapPinLink';
 import { mapsUrl } from '@/lib/maps';
 import VenueLocation from './VenueLocation';
-import { useDialKit, cssTiming, type DialConfig } from '@/lib/dialkit';
+import { useDialKit, cssTiming, cssSeconds, type DialConfig } from '@/lib/dialkit';
 import styles from './EventDetailSheet.module.css';
 
 interface EventDetailSheetProps {
@@ -45,6 +45,10 @@ const SHEET_DIALS = {
     slideUp: { type: 'easing', duration: 0.24, ease: [0.22, 1, 0.36, 1] },
     // Desktop: the centered modal scales and fades in.
     popIn: { type: 'easing', duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+    // Phone: closing slides the sheet back down, from wherever a drag left it.
+    slideDown: { type: 'easing', duration: 0.2, ease: [0.32, 0.72, 0, 1] },
+    // Desktop: closing fades and shrinks the modal slightly.
+    popOut: { type: 'easing', duration: 0.12, ease: [0.32, 0.72, 0, 1] },
     // A drag that falls short of dismissing springs back with this.
     springBack: { type: 'easing', duration: 0.22, ease: [0.22, 1, 0.36, 1] },
     backdrop: {
@@ -74,6 +78,28 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
     });
     const dismissDistance = dials.dismiss.distance;
     const dismissVelocity = dials.dismiss.velocity;
+
+    /* Closing plays an exit before the parent unmounts the sheet. Every way
+     * out (backdrop, X, Escape, the grabber, a drag) goes through this, so
+     * none of them just blink the sheet away. The wait matches the exit
+     * duration for the current layout; with reduced motion it closes at once. */
+    const [closing, setClosing] = useState(false);
+    const exitDuration = useRef(0);
+    exitDuration.current = (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches
+        ? cssSeconds(dials.popOut)
+        : cssSeconds(dials.slideDown));
+    const requestClose = useCallback(() => {
+        if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            onClose();
+            return;
+        }
+        setClosing(true);
+    }, [onClose]);
+    useEffect(() => {
+        if (!closing) return;
+        const t = window.setTimeout(onClose, exitDuration.current * 1000);
+        return () => window.clearTimeout(t);
+    }, [closing, onClose]);
     const mapsHref = event
         ? mapsUrl({
             name: event.venueName,
@@ -135,11 +161,13 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
             const start = dragStart.current;
             dragStart.current = null;
             setDragging(false);
-            setDragY(0);
-            if (!start) return;
+            if (!start) { setDragY(0); return; }
             const dy = Math.max(0, e.clientY - start.y);
             const velocity = dy / Math.max(1, Date.now() - start.t);
-            if (dy > dismissDistance || velocity > dismissVelocity) onClose();
+            // Dismissing leaves the sheet where the finger let go, so the
+            // slide-down carries on from there instead of jumping back first.
+            if (dy > dismissDistance || velocity > dismissVelocity) requestClose();
+            else setDragY(0);
         };
 
         window.addEventListener('pointermove', move, { passive: true });
@@ -150,19 +178,20 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
             window.removeEventListener('pointerup', end);
             window.removeEventListener('pointercancel', end);
         };
-    }, [dragging, onClose, dismissDistance, dismissVelocity]);
+    }, [dragging, requestClose, dismissDistance, dismissVelocity]);
 
     // Reset drag offset whenever a different event opens the sheet.
     useEffect(() => {
         setDragY(0);
         setDragging(false);
+        setClosing(false);
         dragStart.current = null;
     }, [event]);
 
     useEffect(() => {
         if (!event) return;
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') requestClose();
         };
         document.addEventListener('keydown', onKey);
         // Lock background scroll while open
@@ -172,7 +201,7 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
             document.removeEventListener('keydown', onKey);
             document.body.style.overflow = prev;
         };
-    }, [event, onClose]);
+    }, [event, requestClose]);
 
     if (!event) return null;
 
@@ -181,6 +210,8 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
     const slideUp = cssTiming(dials.slideUp);
     const popIn = cssTiming(dials.popIn);
     const springBack = cssTiming(dials.springBack);
+    const slideDown = cssTiming(dials.slideDown);
+    const popOut = cssTiming(dials.popOut);
     const tuning = {
         '--sheet-backdrop': `rgba(26, 26, 26, ${dials.backdrop.opacity})`,
         '--sheet-blur': `${dials.backdrop.blur}px`,
@@ -191,19 +222,28 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
         '--sheet-pop-ease': popIn.ease,
         '--sheet-spring-duration': springBack.duration,
         '--sheet-spring-ease': springBack.ease,
+        '--sheet-exit-duration': slideDown.duration,
+        '--sheet-exit-ease': slideDown.ease,
+        '--sheet-exit-duration-desktop': popOut.duration,
+        '--sheet-exit-ease-desktop': popOut.ease,
         '--sheet-radius': `${dials.radius.phone}px`,
         '--sheet-radius-desktop': `${dials.radius.desktop}px`,
     } as CSSProperties;
 
     return (
-        <div key={replayKey} className={styles.overlay} onClick={onClose} style={tuning}>
+        <div
+            key={replayKey}
+            className={`${styles.overlay} ${closing ? styles.closing : ''}`}
+            onClick={requestClose}
+            style={tuning}
+        >
             <div
                 className={styles.sheet}
                 onClick={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
                 aria-label={event.title}
-                style={dragY ? {
+                style={dragY && !closing ? {
                     transform: `translateY(${dragY}px)`,
                     // No transition while the finger is down, so it tracks 1:1;
                     // springs back on release.
@@ -216,12 +256,12 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
                     role="button"
                     tabIndex={0}
                     aria-label="Drag down to close"
-                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClose(); }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') requestClose(); }}
                 >
                     <div className={styles.grabberBar} />
                 </div>
 
-                <button className={styles.closeButton} onClick={onClose} aria-label="Close">
+                <button className={styles.closeButton} onClick={requestClose} aria-label="Close">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18" />
                         <line x1="6" y1="6" x2="18" y2="18" />
