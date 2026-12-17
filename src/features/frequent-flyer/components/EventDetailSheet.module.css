@@ -2,12 +2,14 @@
     position: fixed;
     inset: 0;
     z-index: 10000;
-    background: rgba(26, 26, 26, 0.45);
-    backdrop-filter: blur(2px);
+    /* var()s are set by EventDetailSheet.tsx (tunable in dev via DialKit);
+       the fallbacks are the same shipped values. */
+    background: var(--sheet-backdrop, rgba(26, 26, 26, 0.35));
+    backdrop-filter: blur(var(--sheet-blur, 1px));
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    animation: fadeIn 0.18s ease;
+    animation: fadeIn var(--sheet-fade-duration, 0.32s) ease;
 }
 
 /* Desktop: center it as a modal */
@@ -29,21 +31,58 @@
     background: #FFFAEB;
     border: 1.5px solid rgba(26, 26, 26, 0.55);
     border-bottom: none;
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--sheet-radius, 20px) var(--sheet-radius, 20px) 0 0;
     overflow-y: auto;
-    animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 -8px 40px rgba(26, 26, 26, 0.25);
+    animation: slideUp var(--sheet-slide-duration, 0.35s) var(--sheet-slide-ease, cubic-bezier(0.14, 0.92, 0.24, 1.15));
+    /* The second layer is a solid cream copy of the sheet pushed 120px down.
+       The slide-up and spring-back curves overshoot, lifting the sheet past
+       the bottom edge for a moment; this fills the gap that would open under
+       it, so the bounce reads as one surface. Desktop replaces it below. */
+    box-shadow: 0 -8px 40px rgba(26, 26, 26, 0.25), 0 120px 0 0 #FFFAEB;
     /* Springs the sheet back when a drag doesn't travel far enough to dismiss. */
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform var(--sheet-spring-duration, 0.4s) var(--sheet-spring-ease, cubic-bezier(0.13, 0.98, 0.13, 1.32));
 }
 
 @media (min-width: 768px) {
     .sheet {
         border-bottom: 1.5px solid rgba(26, 26, 26, 0.55);
-        border-radius: 18px;
+        border-radius: var(--sheet-radius-desktop, 18px);
         max-height: 88vh;
-        animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        animation: popIn var(--sheet-pop-duration, 0.35s) var(--sheet-pop-ease, cubic-bezier(0.12, 0.97, 0.28, 1.18));
         box-shadow: 0 20px 60px rgba(26, 26, 26, 0.35);
+    }
+}
+
+/* Closing: EventDetailSheet adds .closing, waits out the exit, then unmounts.
+   The backdrop clears while the sheet slides back down (phone) or fades and
+   shrinks (desktop). Starting from the sheet's current transform means a
+   drag-to-dismiss carries on from where the finger let go. */
+.closing {
+    background: transparent;
+    backdrop-filter: blur(0);
+    pointer-events: none;
+    transition:
+        background var(--sheet-exit-duration, 0.2s) var(--sheet-exit-ease, cubic-bezier(0.32, 0.72, 0, 1)),
+        backdrop-filter var(--sheet-exit-duration, 0.2s) var(--sheet-exit-ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.closing .sheet {
+    transform: translateY(100%);
+    transition: transform var(--sheet-exit-duration, 0.2s) var(--sheet-exit-ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+@media (min-width: 768px) {
+    .closing {
+        transition-duration: var(--sheet-exit-duration-desktop, 0.15s);
+        transition-timing-function: var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1));
+    }
+
+    .closing .sheet {
+        transform: scale(0.96);
+        opacity: 0;
+        transition:
+            transform var(--sheet-exit-duration-desktop, 0.15s) var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1)),
+            opacity var(--sheet-exit-duration-desktop, 0.15s) var(--sheet-exit-ease-desktop, cubic-bezier(0.32, 0.72, 0, 1));
     }
 }
 
