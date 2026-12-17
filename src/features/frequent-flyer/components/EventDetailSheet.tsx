@@ -42,24 +42,24 @@ interface EventDetailSheetProps {
  */
 const SHEET_DIALS = {
     // Phone: the sheet rises from the bottom edge.
-    slideUp: { type: 'easing', duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+    slideUp: { type: 'easing', duration: 0.35, ease: [0.14, 0.92, 0.24, 1.15] },
     // Desktop: the centered modal scales and fades in.
-    popIn: { type: 'easing', duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+    popIn: { type: 'easing', duration: 0.35, ease: [0.12, 0.97, 0.28, 1.18] },
     // Phone: closing slides the sheet back down, from wherever a drag left it.
     slideDown: { type: 'easing', duration: 0.2, ease: [0.32, 0.72, 0, 1] },
     // Desktop: closing fades and shrinks the modal slightly.
     popOut: { type: 'easing', duration: 0.12, ease: [0.32, 0.72, 0, 1] },
     // A drag that falls short of dismissing springs back with this.
-    springBack: { type: 'easing', duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+    springBack: { type: 'easing', duration: 0.4, ease: [0.13, 0.98, 0.13, 1.32] },
     backdrop: {
-        opacity: [0.45, 0, 1, 0.01],
-        blur: [2, 0, 12, 0.5],
-        fadeIn: [0.18, 0, 1, 0.01],
+        opacity: [0.35, 0, 1, 0.01],
+        blur: [1, 0, 12, 0.5],
+        fadeIn: [0.32, 0, 1, 0.01],
     },
     // Drag further than this (or flick faster) and the sheet dismisses.
     dismiss: {
-        distance: [110, 40, 300, 1],
-        velocity: [0.55, 0.1, 2, 0.05], // px per ms
+        distance: [106, 40, 300, 1],
+        velocity: [0.85, 0.1, 2, 0.05], // px per ms
     },
     radius: {
         phone: [20, 0, 40, 1],

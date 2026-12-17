@@ -4,12 +4,12 @@
     z-index: 10000;
     /* var()s are set by EventDetailSheet.tsx (tunable in dev via DialKit);
        the fallbacks are the same shipped values. */
-    background: var(--sheet-backdrop, rgba(26, 26, 26, 0.45));
-    backdrop-filter: blur(var(--sheet-blur, 2px));
+    background: var(--sheet-backdrop, rgba(26, 26, 26, 0.35));
+    backdrop-filter: blur(var(--sheet-blur, 1px));
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    animation: fadeIn var(--sheet-fade-duration, 0.18s) ease;
+    animation: fadeIn var(--sheet-fade-duration, 0.32s) ease;
 }
 
 /* Desktop: center it as a modal */
@@ -33,10 +33,10 @@
     border-bottom: none;
     border-radius: var(--sheet-radius, 20px) var(--sheet-radius, 20px) 0 0;
     overflow-y: auto;
-    animation: slideUp var(--sheet-slide-duration, 0.24s) var(--sheet-slide-ease, cubic-bezier(0.22, 1, 0.36, 1));
+    animation: slideUp var(--sheet-slide-duration, 0.35s) var(--sheet-slide-ease, cubic-bezier(0.14, 0.92, 0.24, 1.15));
     box-shadow: 0 -8px 40px rgba(26, 26, 26, 0.25);
     /* Springs the sheet back when a drag doesn't travel far enough to dismiss. */
-    transition: transform var(--sheet-spring-duration, 0.22s) var(--sheet-spring-ease, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: transform var(--sheet-spring-duration, 0.4s) var(--sheet-spring-ease, cubic-bezier(0.13, 0.98, 0.13, 1.32));
 }
 
 @media (min-width: 768px) {
@@ -44,7 +44,7 @@
         border-bottom: 1.5px solid rgba(26, 26, 26, 0.55);
         border-radius: var(--sheet-radius-desktop, 18px);
         max-height: 88vh;
-        animation: popIn var(--sheet-pop-duration, 0.2s) var(--sheet-pop-ease, cubic-bezier(0.22, 1, 0.36, 1));
+        animation: popIn var(--sheet-pop-duration, 0.35s) var(--sheet-pop-ease, cubic-bezier(0.12, 0.97, 0.28, 1.18));
         box-shadow: 0 20px 60px rgba(26, 26, 26, 0.35);
     }
 }
