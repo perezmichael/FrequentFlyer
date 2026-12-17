@@ -7,6 +7,7 @@ import FooterWrapper from "@/components/FooterWrapper";
 import PostHogProvider from "@/components/PostHogProvider";
 import NewsletterPrompt from "@/features/frequent-flyer/components/NewsletterPrompt";
 import { Analytics } from "@vercel/analytics/next";
+import DialKitRoot from "@/lib/dialkit/DialKitRoot";
 import { SITE_URL, SITE_NAME, SITE_TAGLINE, IS_INDEXABLE } from "@/lib/site";
 
 const ebGaramond = EB_Garamond({
@@ -106,6 +107,8 @@ export default function RootLayout({
             number the Vercel dashboard reports, and switching tools mid-stream
             would break the only continuous traffic history the project has. */}
         <Analytics />
+        {/* Live tuning panel; renders nothing outside `next dev`. */}
+        <DialKitRoot />
       </body>
     </html>
   );

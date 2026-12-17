@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import OutboundLink from './OutboundLink';
 import { Event, formatEventDateTime } from '@/features/frequent-flyer/data/events';
 import { hasRealImage } from '@/features/frequent-flyer/data/vibePlaceholders';
@@ -11,6 +11,7 @@ import ShareButton from './ShareButton';
 import MapPinLink from './MapPinLink';
 import { mapsUrl } from '@/lib/maps';
 import VenueLocation from './VenueLocation';
+import { useDialKit, cssTiming, type DialConfig } from '@/lib/dialkit';
 import styles from './EventDetailSheet.module.css';
 
 interface EventDetailSheetProps {
@@ -33,11 +34,46 @@ interface EventDetailSheetProps {
  * time, vibe, description, and an out-link to the event's own page / tickets
  * (source_url from the scout, falling back to the venue calendar).
  */
-// Drag further than this (or flick faster) and the sheet dismisses.
-const DISMISS_DISTANCE = 110;
-const DISMISS_VELOCITY = 0.55; // px per ms
+/**
+ * The sheet's feel, tunable live in `next dev` from the DialKit panel (bottom
+ * left). These defaults are the shipped values; production always uses them.
+ * The panel's Save writes edits back into this object, and the CSS module keeps
+ * the same numbers as fallbacks for its var()s.
+ */
+const SHEET_DIALS = {
+    // Phone: the sheet rises from the bottom edge.
+    slideUp: { type: 'easing', duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+    // Desktop: the centered modal scales and fades in.
+    popIn: { type: 'easing', duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+    // A drag that falls short of dismissing springs back with this.
+    springBack: { type: 'easing', duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+    backdrop: {
+        opacity: [0.45, 0, 1, 0.01],
+        blur: [2, 0, 12, 0.5],
+        fadeIn: [0.18, 0, 1, 0.01],
+    },
+    // Drag further than this (or flick faster) and the sheet dismisses.
+    dismiss: {
+        distance: [110, 40, 300, 1],
+        velocity: [0.55, 0.1, 2, 0.05], // px per ms
+    },
+    radius: {
+        phone: [20, 0, 40, 1],
+        desktop: [18, 0, 40, 1],
+    },
+    replay: { type: 'action', label: 'Replay open' },
+} satisfies DialConfig;
 
 export default function EventDetailSheet({ event, onClose, openContext }: EventDetailSheetProps) {
+    // Bumped by the panel's "Replay open" so an edited entrance can be watched
+    // again without closing and reopening the sheet.
+    const [replayKey, setReplayKey] = useState(0);
+    const dials = useDialKit('Event sheet', SHEET_DIALS, {
+        id: 'event-sheet',
+        onAction: (path) => { if (path === 'replay') setReplayKey((k) => k + 1); },
+    });
+    const dismissDistance = dials.dismiss.distance;
+    const dismissVelocity = dials.dismiss.velocity;
     const mapsHref = event
         ? mapsUrl({
             name: event.venueName,
@@ -103,7 +139,7 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
             if (!start) return;
             const dy = Math.max(0, e.clientY - start.y);
             const velocity = dy / Math.max(1, Date.now() - start.t);
-            if (dy > DISMISS_DISTANCE || velocity > DISMISS_VELOCITY) onClose();
+            if (dy > dismissDistance || velocity > dismissVelocity) onClose();
         };
 
         window.addEventListener('pointermove', move, { passive: true });
@@ -114,7 +150,7 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
             window.removeEventListener('pointerup', end);
             window.removeEventListener('pointercancel', end);
         };
-    }, [dragging, onClose]);
+    }, [dragging, onClose, dismissDistance, dismissVelocity]);
 
     // Reset drag offset whenever a different event opens the sheet.
     useEffect(() => {
@@ -142,8 +178,25 @@ export default function EventDetailSheet({ event, onClose, openContext }: EventD
 
     const showImage = hasRealImage(event.image);
 
+    const slideUp = cssTiming(dials.slideUp);
+    const popIn = cssTiming(dials.popIn);
+    const springBack = cssTiming(dials.springBack);
+    const tuning = {
+        '--sheet-backdrop': `rgba(26, 26, 26, ${dials.backdrop.opacity})`,
+        '--sheet-blur': `${dials.backdrop.blur}px`,
+        '--sheet-fade-duration': `${dials.backdrop.fadeIn}s`,
+        '--sheet-slide-duration': slideUp.duration,
+        '--sheet-slide-ease': slideUp.ease,
+        '--sheet-pop-duration': popIn.duration,
+        '--sheet-pop-ease': popIn.ease,
+        '--sheet-spring-duration': springBack.duration,
+        '--sheet-spring-ease': springBack.ease,
+        '--sheet-radius': `${dials.radius.phone}px`,
+        '--sheet-radius-desktop': `${dials.radius.desktop}px`,
+    } as CSSProperties;
+
     return (
-        <div className={styles.overlay} onClick={onClose}>
+        <div key={replayKey} className={styles.overlay} onClick={onClose} style={tuning}>
             <div
                 className={styles.sheet}
                 onClick={(e) => e.stopPropagation()}

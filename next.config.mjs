@@ -137,9 +137,21 @@ const nextConfig = {
  * thing by default with .next/dev; that path can't be used on 14 because
  * `next build` empties .next.)
  */
-export default function config(phase) {
-  return {
+export default async function config(phase, context) {
+  const base = {
     ...nextConfig,
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
   };
+  if (phase !== PHASE_DEVELOPMENT_SERVER) return base;
+
+  /**
+   * DialKit's Save button (dev only). withDialKit starts a small local writer
+   * that rewrites a useDialKit(...) config in source when you press Save in
+   * the panel. Imported here, inside the dev branch, so `next build` never
+   * loads it. DialKit documents this for Next 15/16; on 14 it works because it
+   * only keys off the dev-server phase. DIALKIT_SAVE=0 turns it off.
+   * See src/lib/dialkit/index.ts.
+   */
+  const { withDialKit } = await import('dialkit/next');
+  return withDialKit(base)(phase, context);
 }

@@ -1,0 +1,7 @@
+/* DialKit's panel sits at z-index 9999, under the event sheet (10000) and the
+   newsletter popup (10050), so with the sheet open the panel was covered and a
+   click on it landed on the sheet's backdrop and closed the sheet. Dev only:
+   loaded from ./dev.ts. */
+.dialkit-panel {
+    z-index: 100000;
+}
