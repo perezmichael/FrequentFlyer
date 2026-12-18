@@ -62,13 +62,13 @@ runSeed({
         {
             name: 'Los Jornaleros del Norte: "Trabaja, Lucha y Canta" Concert & Album Release', date: '2026-12-18', start: '17:00',
             venue: 'Pasadena Community Job Center',
-            vibe: 'Live Music', pick: true, score: 7, performers: ['Los Jornaleros del Norte'], promoter: 'NDLON',
+            vibe: 'Live Music', pick: false, score: 7, performers: ['Los Jornaleros del Norte'], promoter: 'NDLON',
             flyer: 'jornaleros-trabaja-lucha-canta.jpg',
             description: 'The day-laborer band Los Jornaleros del Norte celebrates their new album "Trabaja, Lucha y Canta" with a concert, presented with NDLON. Solo el pueblo salva al pueblo.',
         },
         {
             name: 'PourYou Winter Market', date: '2026-12-19', start: '10:00', end: '14:00', venue: 'PourYou',
-            vibe: 'Market', pick: true, score: 6, flyer: 'pouryou-winter-market.jpg',
+            vibe: 'Market', pick: false, score: 6, flyer: 'pouryou-winter-market.jpg',
             description: 'Unique gifts, carolers, sweets, pet goodies, records, vintage and more.',
         },
         {
