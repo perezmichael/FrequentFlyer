@@ -27,7 +27,7 @@ runSeed({
         },
         {
             name: "Jiji's Jazz Club Winter Formal Showcase, Night Two ft. Starmaker & The Don Brown Collective", date: '2026-12-22', start: '19:30',
-            venue: 'The Regent Theater', vibe: 'Live Music', pick: false, score: 8, age: 'All ages',
+            venue: 'The Regent Theater', vibe: 'Live Music', pick: true, score: 8, age: 'All ages',
             promoter: "Jiji's Jazz Club", performers: ['Starmaker', 'The Don Brown Collective'], flyer: 'jijis-winter-formal-2026.jpg',
             url: 'https://jijisjazzco.com',
             description: `Night two of Jiji's Jazz Club's Winter Formal Showcase: Starmaker and The Don Brown Collective. ${lineup}`,
