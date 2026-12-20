@@ -21,7 +21,7 @@ runSeed({
         {
             name: 'Silverlake Hinge IRL Holiday Party',
             date: '2026-12-26', venue: 'El Cid',
-            vibe: 'Dance Party', pick: false, score: 7,
+            vibe: 'Dance Party', pick: true, score: 7,
             flyer: 'hinge-irl-holiday-el-cid-2026-12-26.jpg',
             description: 'The Silverlake Hinge IRL party goes holiday at El Cid: a singles night for meeting people in person instead of on the apps. Independent party, not affiliated with the Hinge app.',
         },
